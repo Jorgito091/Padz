@@ -45,3 +45,9 @@ export const deleteNotification = catchAsync(async (req: AuthRequest, res: Respo
 
     res.status(204).send();
 });
+
+export const clearNotifications = catchAsync(async (req: AuthRequest, res: Response) => {
+    if (!req.userId) throw new AppError('Unauthorized', 401);
+    await prisma.notification.deleteMany({ where: { userId: req.userId } });
+    res.status(204).send();
+});

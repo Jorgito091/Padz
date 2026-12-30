@@ -23,6 +23,10 @@ export const updateCardSchema = z.object({
   })
 });
 
+export const reorderCardsSchema = z.object({
+  body: z.object({ listId: z.string().uuid(), cardIds: z.array(z.string().uuid()).max(1000) })
+});
+
 export const deleteCardSchema = z.object({
   params: z.object({ id: z.string().uuid() })
 });

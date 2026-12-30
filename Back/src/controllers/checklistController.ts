@@ -3,12 +3,8 @@ import { AuthRequest } from '../middleware/authMiddleware';
 import prisma from '../prisma';
 import { AppError } from '../utils/AppError';
 import { catchAsync } from '../utils/catchAsync';
+import { emitBoardUpdated } from '../utils/realtime';
 import { assertCanEditCard, getCardWithBoardAccess } from '../utils/cardAccess';
-
-const emitBoardUpdated = (req: AuthRequest, boardId: string) => {
-    const io = req.app.get('io');
-    if (io) io.to(boardId).emit('board-updated');
-};
 
 export const getChecklistsByCard = catchAsync(async (req: AuthRequest, res: Response) => {
     const { cardId } = req.params;
@@ -33,13 +29,13 @@ export const createChecklist = catchAsync(async (req: AuthRequest, res: Response
 
     const { board } = await assertCanEditCard(cardId, req.userId);
 
-    const count = await prisma.checklist.count({ where: { cardId } });
+    const last = await prisma.checklist.aggregate({ where: { cardId }, _max: { order: true } });
 
     const checklist = await prisma.checklist.create({
         data: {
             cardId,
             title: title || 'Subtareas',
-            order: count,
+            order: (last._max.order ?? -1) + 1,
         },
         include: { items: true },
     });
@@ -104,10 +100,10 @@ export const createChecklistItem = catchAsync(async (req: AuthRequest, res: Resp
 
     const { board } = await assertCanEditCard(checklist.cardId, req.userId);
 
-    const count = await prisma.checklistItem.count({ where: { checklistId } });
+    const last = await prisma.checklistItem.aggregate({ where: { checklistId }, _max: { order: true } });
 
     const item = await prisma.checklistItem.create({
-        data: { checklistId, title, order: count },
+        data: { checklistId, title, order: (last._max.order ?? -1) + 1 },
     });
 
     emitBoardUpdated(req, board.id);

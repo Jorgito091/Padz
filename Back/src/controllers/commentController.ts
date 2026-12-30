@@ -1,13 +1,17 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { AuthRequest } from '../middleware/authMiddleware';
 import prisma from '../prisma';
 import { AppError } from '../utils/AppError';
 import { catchAsync } from '../utils/catchAsync';
+import { getCardWithBoardAccess } from '../utils/cardAccess';
 
 export const createComment = catchAsync(async (req: AuthRequest, res: Response) => {
     const { cardId, text } = req.body;
 
     if (!req.userId) throw new AppError('Unauthorized', 401);
+
+    // Any board member can comment, guests (VIEWER) included
+    await getCardWithBoardAccess(cardId, req.userId);
 
     const comment = await prisma.comment.create({
         data: {
@@ -31,6 +35,8 @@ export const createComment = catchAsync(async (req: AuthRequest, res: Response) 
 
 export const getComments = catchAsync(async (req: AuthRequest, res: Response) => {
     const { cardId } = req.params;
+
+    await getCardWithBoardAccess(cardId, req.userId!);
 
     const comments = await prisma.comment.findMany({
         where: { cardId },

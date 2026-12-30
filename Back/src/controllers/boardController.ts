@@ -1,19 +1,19 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { AuthRequest } from '../middleware/authMiddleware';
 import prisma from '../prisma';
 import { AppError } from '../utils/AppError';
 import { catchAsync } from '../utils/catchAsync';
+import { accessibleBoardWhere } from '../utils/boardAccess';
+import { removeUserFromBoard } from '../utils/membership';
+import { emitBoardUpdated } from '../utils/realtime';
 
 const defaultBoardColor = '#f43f5e';
 
 export const getBoards = catchAsync(async (req: AuthRequest, res: Response) => {
+    if (!req.userId) throw new AppError('Unauthorized', 401);
+
     const boards = await prisma.board.findMany({
-        where: {
-            OR: [
-                { ownerId: req.userId },
-                { members: { some: { userId: req.userId } } }
-            ]
-        },
+        where: accessibleBoardWhere(req.userId),
         include: {
             lists: {
                 include: {
@@ -46,6 +46,9 @@ export const getBoards = catchAsync(async (req: AuthRequest, res: Response) => {
             members: { include: { user: { select: { id: true, name: true, email: true, avatar: true } } } },
             starredBy: {
                 where: { userId: req.userId }
+            },
+            userOrders: {
+                where: { userId: req.userId }
             }
         },
         orderBy: [
@@ -55,9 +58,10 @@ export const getBoards = catchAsync(async (req: AuthRequest, res: Response) => {
     });
 
     const mappedBoards = boards.map(board => {
-        const { starredBy, ...rest } = board;
+        const { starredBy, userOrders, ...rest } = board;
         return {
             ...rest,
+            order: userOrders[0]?.order ?? board.order,
             isStarred: starredBy.length > 0
         };
     });
@@ -107,12 +111,13 @@ export const updateBoard = catchAsync(async (req: AuthRequest, res: Response) =>
         where: { id },
         data: {
             title,
-            bgImage,
+            bgImage: bgImage === '' ? null : bgImage,
             ...(bgColor ? { bgColor } : {}),
             description
         }
     });
 
+    emitBoardUpdated(req, id);
     res.json(updatedBoard);
 });
 
@@ -193,6 +198,7 @@ export const deleteBoard = catchAsync(async (req: AuthRequest, res: Response) =>
     if (board.ownerId === req.userId) {
         // Delete board (Owner)
         await prisma.board.delete({ where: { id } });
+        emitBoardUpdated(req, id);
         return res.json({ message: 'Board deleted successfully', deleted: true });
     } else {
         // Leave board (Member)
@@ -201,9 +207,7 @@ export const deleteBoard = catchAsync(async (req: AuthRequest, res: Response) =>
             throw new AppError('Access denied', 403);
         }
 
-        await prisma.boardMember.delete({
-            where: { id: membership.id }
-        });
+        await removeUserFromBoard(req, id, req.userId);
         return res.json({ message: 'Left board successfully', deleted: false });
     }
 });
@@ -261,16 +265,23 @@ export const reorderBoards = catchAsync(async (req: AuthRequest, res: Response) 
 
     if (!req.userId) throw new AppError('Unauthorized', 401);
 
-    await Promise.all(
+    const userId = req.userId;
+    const ids = boardIds.map((item: { id: string }) => item.id);
+    const accessible = await prisma.board.count({
+        where: { id: { in: ids }, ...accessibleBoardWhere(userId) }
+    });
+    if (accessible !== new Set(ids).size) throw new AppError('Access denied', 403);
+
+    // The position is personal: it does not move the board for other members
+    await prisma.$transaction(
         boardIds.map((item: { id: string, order: number }) =>
-            prisma.board.update({
-                where: { id: item.id },
-                data: { order: item.order }
+            prisma.boardOrder.upsert({
+                where: { userId_boardId: { userId, boardId: item.id } },
+                create: { userId, boardId: item.id, order: item.order },
+                update: { order: item.order }
             })
         )
     );
 
     res.json({ message: 'Boards reordered successfully' });
 });
-
-

@@ -18,6 +18,7 @@ export const loginSchema = z.object({
 export const updateProfileSchema = z.object({
   body: z.object({
     name: z.string().min(1).optional(),
-    avatar: z.string().url().optional()
+    // '' removes the avatar
+    avatar: z.string().url().or(z.literal('')).optional()
   })
 });

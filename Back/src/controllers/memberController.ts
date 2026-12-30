@@ -1,8 +1,11 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { AuthRequest } from '../middleware/authMiddleware';
 import prisma from '../prisma';
 import { AppError } from '../utils/AppError';
 import { catchAsync } from '../utils/catchAsync';
+import { getBoardWithAccess } from '../utils/boardAccess';
+import { removeUserFromBoard } from '../utils/membership';
+import { emitBoardUpdated } from '../utils/realtime';
 
 export const addMember = catchAsync(async (req: AuthRequest, res: Response) => {
     const { boardId, email, role } = req.body;
@@ -65,11 +68,14 @@ export const addMember = catchAsync(async (req: AuthRequest, res: Response) => {
         }
     });
 
+    emitBoardUpdated(req, boardId);
     res.status(201).json(newMember);
 });
 
 export const getBoardMembers = catchAsync(async (req: AuthRequest, res: Response) => {
     const { boardId } = req.params;
+
+    await getBoardWithAccess(boardId, req.userId);
 
     const members = await prisma.boardMember.findMany({
         where: { boardId },
@@ -104,14 +110,7 @@ export const removeMember = catchAsync(async (req: AuthRequest, res: Response) =
         throw new AppError('Access denied', 403);
     }
 
-    await prisma.boardMember.delete({
-        where: {
-            userId_boardId: {
-                userId,
-                boardId
-            }
-        }
-    });
+    await removeUserFromBoard(req, boardId, userId);
 
     res.json({ message: 'Member removed successfully' });
 });
@@ -152,5 +151,6 @@ export const updateMemberRole = catchAsync(async (req: AuthRequest, res: Respons
         }
     });
 
+    emitBoardUpdated(req, boardId);
     res.json(updatedMember);
 });

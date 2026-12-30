@@ -133,7 +133,7 @@ export const updateProfile = catchAsync(async (req: AuthRequest, res: Response) 
 
     const updatedUser = await prisma.user.update({
         where: { id: req.userId },
-        data: { name, avatar }
+        data: { name, avatar: avatar === '' ? null : avatar }
     });
 
     res.json({ user: { id: updatedUser.id, email: updatedUser.email, name: updatedUser.name, avatar: updatedUser.avatar } });
