@@ -70,6 +70,13 @@ input[type="datetime-local"],
 input[type="date"],
 input[type="time"],
 input[type="color"] {
+  color-scheme: light;
+}
+
+.dark input[type="datetime-local"],
+.dark input[type="date"],
+.dark input[type="time"],
+.dark input[type="color"] {
   color-scheme: dark;
 }
 
@@ -88,7 +95,7 @@ html {
   background-color: var(--bg-primary) !important;
 }
 
-.dark .bg-\[#f5f2ec\]\/95 {
+.dark .bg-\[\#f5f2ec\]\/95 {
   background-color: rgba(17, 17, 17, 0.95) !important;
 }
 
@@ -101,11 +108,11 @@ html {
   color: var(--text-primary) !important;
 }
 
-.dark .text-\[#6b6b6f\] {
+.dark .text-\[\#6b6b6f\] {
   color: var(--text-secondary) !important;
 }
 
-.dark .text-\[#8b8b8f\] {
+.dark .text-\[\#8b8b8f\] {
   color: var(--text-tertiary) !important;
 }
 
@@ -118,8 +125,25 @@ html {
   border-color: var(--border) !important;
 }
 
+/* Surfaces that only exist as translucent or hover variants */
+.dark .bg-white\/75 {
+  background-color: rgba(26, 26, 26, 0.75) !important;
+}
+
+.dark .hover\:bg-white:hover,
+.dark .hover\:bg-\[\#efe9df\]:hover,
+.dark .hover\:bg-\[\#faf8f4\]:hover {
+  background-color: var(--card-bg) !important;
+}
+
+.dark .border-black\/5,
+.dark .border-black\/20,
+.dark .hover\:border-black\/20:hover {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
 /* Hover background adjustments */
-.dark .hover\:bg-\[#f5f2ec\]:hover {
+.dark .hover\:bg-\[\#f5f2ec\]:hover {
   background-color: var(--bg-primary) !important;
 }
 
@@ -130,6 +154,11 @@ html {
 }
 .dark .hover\:bg-black:hover {
   background-color: var(--accent-hover) !important;
+}
+
+/* The accent is white in dark mode: its text and icons must be dark */
+.dark .bg-\[\#111111\].text-white {
+  color: var(--bg-primary) !important;
 }
 
 /* Keep board surfaces visually stable when the app theme changes */
@@ -191,6 +220,26 @@ html {
 
 .board-fixed-theme .border-black\/5 {
   border-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+.board-fixed-theme .bg-\[\#111111\],
+.board-fixed-theme .bg-\[\#111111\].text-white {
+  background-color: #111111 !important;
+  color: #ffffff !important;
+}
+
+.board-fixed-theme .hover\:text-\[\#111111\]:hover {
+  color: #111111 !important;
+}
+
+.board-fixed-theme .border-black\/20,
+.board-fixed-theme .hover\:border-black\/20:hover {
+  border-color: rgba(0, 0, 0, 0.2) !important;
+}
+
+.board-fixed-theme .hover\:bg-\[\#efe9df\]:hover,
+.board-fixed-theme .hover\:bg-\[\#faf8f4\]:hover {
+  background-color: #efe9df !important;
 }
 
 .board-fixed-theme .hover\:bg-\[\#f5f2ec\]:hover {
