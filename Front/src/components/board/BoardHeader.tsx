@@ -64,17 +64,16 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({ board, isOwner, onBack
                         <p className="text-sm text-[#6b6b6f] mt-1 max-w-2xl line-clamp-1">{board.description}</p>
                     )}
                 </div>
-            </div>
-            </div>
-
             {isOwner && <button
                 onClick={onSettingsClick}
-                className="relative z-10 p-2.5 bg-white/80 border border-black/10 rounded-xl text-[#6b6b6f] hover:text-[#111111] transition-colors hover:bg-white flex items-center gap-2 font-medium"
+                className="self-start md:self-center p-2.5 bg-white/80 border border-black/10 rounded-xl text-[#6b6b6f] hover:text-[#111111] transition-colors hover:bg-white flex items-center gap-2 font-medium"
                 title="Configuración del tablero"
             >
                 <Settings size={20} />
                 <span className="text-sm hidden sm:inline">Ajustes</span>
             </button>}
+            </div>
+            </div>
         </div>
     );
 };

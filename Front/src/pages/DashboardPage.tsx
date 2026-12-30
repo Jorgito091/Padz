@@ -118,7 +118,7 @@ const DashboardPage: React.FC = () => {
 
     return (
         <div
-            className="min-h-screen flex flex-col bg-[#f5f2ec] text-[#111111] transition-colors duration-300"
+            className={`min-h-screen flex flex-col text-[#111111] transition-colors duration-300 ${boardBackgroundStyle ? '' : 'bg-[#f5f2ec]'}`}
             style={boardBackgroundStyle}
         >
             {view === 'board' && selectedBoard?.bgColor && (
@@ -263,38 +263,38 @@ const DashboardPage: React.FC = () => {
                         )}
                     </AnimatePresence>
                 </div>
-
-                {/* Modals */}
-                <AnimatePresence>
-                    {isProfileModalOpen && (
-                        <ProfileModal onClose={() => setIsProfileModalOpen(false)} />
-                    )}
-                    {isBoardModalOpen && (
-                        <CreateBoardModal
-                            editingBoard={editingBoard}
-                            onClose={() => setIsBoardModalOpen(false)}
-                            onSave={handleSaveBoardSubmit}
-                        />
-                    )}
-                    {isMembersModalOpen && selectedBoard && (
-                        <MembersModal
-                            board={selectedBoard}
-                            user={user}
-                            onClose={() => setIsMembersModalOpen(false)}
-                            onUpdate={refreshBoard}
-                        />
-                    )}
-                    {editingCard && selectedBoard && (
-                        <CardDetailModal
-                            card={editingCard}
-                            board={selectedBoard}
-                            user={user}
-                            onClose={() => setEditingCardId(null)}
-                            onUpdate={refreshBoard}
-                        />
-                    )}
-                </AnimatePresence>
             </main>
+
+            {/* Outside <main>: its stacking context would leave them under the navbar */}
+            <AnimatePresence>
+                {isProfileModalOpen && (
+                    <ProfileModal onClose={() => setIsProfileModalOpen(false)} />
+                )}
+                {isBoardModalOpen && (
+                    <CreateBoardModal
+                        editingBoard={editingBoard}
+                        onClose={() => setIsBoardModalOpen(false)}
+                        onSave={handleSaveBoardSubmit}
+                    />
+                )}
+                {isMembersModalOpen && selectedBoard && (
+                    <MembersModal
+                        board={selectedBoard}
+                        user={user}
+                        onClose={() => setIsMembersModalOpen(false)}
+                        onUpdate={refreshBoard}
+                    />
+                )}
+                {editingCard && selectedBoard && (
+                    <CardDetailModal
+                        card={editingCard}
+                        board={selectedBoard}
+                        user={user}
+                        onClose={() => setEditingCardId(null)}
+                        onUpdate={refreshBoard}
+                    />
+                )}
+            </AnimatePresence>
         </div>
     );
 };

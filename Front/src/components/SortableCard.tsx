@@ -40,7 +40,7 @@ export const SortableCard: React.FC<CardProps> = ({ id, disabled = false, title,
     };
 
     return (
-        <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
+        <div ref={setNodeRef} style={style} {...attributes} {...listeners} aria-disabled={undefined /* sin arrastre, pero se puede abrir */}>
             <motion.div
                 layoutId={id}
                 onClick={onClick}
