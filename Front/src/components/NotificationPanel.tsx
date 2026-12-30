@@ -10,31 +10,21 @@ export const NotificationPanel: React.FC = () => {
     const { user } = useAuth();
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [isOpen, setIsOpen] = useState(false);
-    const [unreadCount, setUnreadCount] = useState(0);
+    const unreadCount = notifications.filter(n => !n.read).length;
 
     useEffect(() => {
-        if (user) {
-            fetchNotifications();
-            const socket = socketService.connect();
-            if (socket) {
-                socketService.joinUser(user.id);
-                socket.on('notification', (newNotification: Notification) => {
-                    setNotifications(prev => [newNotification, ...prev]);
-                    setUnreadCount(prev => prev + 1);
-                });
-            }
-        }
-        return () => {
-            const socket = socketService.getSocket();
-            if (socket) {
-                socket.off('notification');
-            }
+        if (!user) return;
+        const socket = socketService.connect();
+        const handleNotification = (newNotification: Notification) => {
+            setNotifications(prev => [newNotification, ...prev]);
         };
-    }, [user]);
 
-    useEffect(() => {
-        setUnreadCount(notifications.filter(n => !n.read).length);
-    }, [notifications]);
+        fetchNotifications();
+        socket.on('notification', handleNotification);
+        return () => {
+            socket.off('notification', handleNotification);
+        };
+    }, [user?.id]);
 
     const fetchNotifications = async () => {
         try {
@@ -48,7 +38,7 @@ export const NotificationPanel: React.FC = () => {
     const markAsRead = async (id: string) => {
         try {
             await api.put(`/notifications/${id}/read`);
-            setNotifications(notifications.map(n => n.id === id ? { ...n, read: true } : n));
+            setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
         } catch (error) {
             console.error('Error marking as read:', error);
         }
@@ -57,9 +47,18 @@ export const NotificationPanel: React.FC = () => {
     const deleteNotification = async (id: string) => {
         try {
             await api.delete(`/notifications/${id}`);
-            setNotifications(notifications.filter(n => n.id !== id));
+            setNotifications(prev => prev.filter(n => n.id !== id));
         } catch (error) {
             console.error('Error deleting notification:', error);
+        }
+    };
+
+    const clearNotifications = async () => {
+        try {
+            await api.delete('/notifications');
+            setNotifications([]);
+        } catch (error) {
+            console.error('Error clearing notifications:', error);
         }
     };
 
@@ -152,9 +151,7 @@ export const NotificationPanel: React.FC = () => {
                                 <div className="p-3 bg-[#f5f2ec] border-t border-black/10">
                                     <button 
                                         className="w-full py-2 text-[10px] font-medium text-[#6b6b6f] hover:text-[#111111] uppercase tracking-widest transition-all"
-                                        onClick={() => {
-                                            // Optional: Mark all as read
-                                        }}
+                                        onClick={clearNotifications}
                                     >
                                         Limpiar todo
                                     </button>
