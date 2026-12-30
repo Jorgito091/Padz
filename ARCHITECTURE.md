@@ -27,7 +27,7 @@ flowchart TB
 - `Front/`: user interface (Vite build, served by Nginx). Uses the REST API and WebSocket.
 - `Back/`: REST API, WebSocket server, authentication, business logic and Prisma client.
 - Database: Postgres, with versioned migrations in `Back/prisma/migrations`.
-- CI: `.github/workflows/ci.yml` generates the Prisma client, applies migrations, builds both parts and runs the backend tests.
+- CI: `.github/workflows/ci.yml` runs on every push: API tests, web app build, browser tests and Docker. See [CONTRIBUTING.md](CONTRIBUTING.md#automatic-checks).
 
 ## Critical flows
 
@@ -70,7 +70,7 @@ flowchart TB
 
 ## Notes and risks
 
-- The frontend has no automated tests; the backend has integration tests in `Back/tests`.
+- The backend has integration tests in `Back/tests` and the whole app has browser tests in `e2e/tests`. There are no unit tests.
 - Observability is limited: there is no pino, Sentry or metrics.
 - Secrets in CI and Compose should move to a secret manager.
 

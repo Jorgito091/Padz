@@ -37,7 +37,28 @@ Last reviewed: 2026-12-30
 ## Code style and linters
 
 - ESLint and Prettier are not set up yet; add them.
-- Once they are, run `npm run lint` on every pull request (CI runs `lint --if-present`).
+- Once they are, run `npm run lint` on every pull request and add it to CI.
+
+## Automatic checks
+
+Enable the commit check once per clone (it needs Node and `npm ci` in `Back` and `Front`):
+
+```bash
+git config core.hooksPath .githooks
+```
+
+| When | What is checked | Defined in |
+|---|---|---|
+| Commit | Types of the part you changed, `.env` files and merge conflicts | `.githooks/pre-commit` |
+| Push and pull request | **API:** migrations on an empty database, schema without missing migrations, build and tests | `.github/workflows/ci.yml` |
+| | **Web app:** types and build | |
+| | **Browser tests:** login, session, dark mode, moving cards, live changes, card detail, roles, search and the interactive menus | `e2e/tests` |
+| | **Docker:** the images build, and the API and web app respond | |
+| | **Dependency audit:** informative, does not stop anything | |
+
+If the commit check cannot run because Node or the packages are missing, it says so and lets the commit through. If a browser test fails, the run on GitHub keeps a report with screenshots for 7 days, as `browser-report`.
+
+A failed run does not undo the push. To stop broken code from reaching `main`, require these checks in the repository settings on GitHub (Settings, Branches) and work through pull requests.
 
 ## Testing
 

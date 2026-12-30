@@ -22,7 +22,7 @@ const MENU = {
           titulo: "Update dependencies",
           resumen: "npm audit reports high and critical issues in both parts.",
           detalle: `
-<p>Priority: <b>high</b>. Size: <b>small</b>.</p><h3>Why</h3><p>As of December 30, 2026, there are critical or high advisories in packages Padz uses directly or through others, including axios, vite, react-router and Socket.io.</p><h3>Done when</h3><p><code>npm audit</code> shows no high or critical advisories, and the tests and builds pass. After that, CI fails if a new one appears; today it ignores them with <code>|| true</code>.</p>
+<p>Priority: <b>high</b>. Size: <b>small</b>.</p><h3>Why</h3><p>As of December 30, 2026, there are critical or high advisories in packages Padz uses directly or through others, including axios, vite, react-router and Socket.io.</p><h3>Done when</h3><p><code>npm audit</code> shows no high or critical advisories, and the tests and builds pass. After that, CI fails if a new one appears; today it only warns.</p>
 `,
         },
         {
@@ -55,14 +55,6 @@ const MENU = {
       nombre: "Phase 2: Confidence",
       tarjetas: [
         {
-          id: "e2e",
-          titulo: "Browser tests in the repository",
-          resumen: "Only the API has automated tests today.",
-          detalle: `
-<p>Priority: <b>high</b>. Size: <b>medium</b>.</p><h3>Why</h3><p>The most serious bugs (moving cards, sessions, dark mode) were in the frontend, which has no automated tests.</p><h3>Done when</h3><p>CI uses Playwright to test login, moving a card between lists, seeing the change in another browser, the viewer role and dark mode.</p>
-`,
-        },
-        {
           id: "contrasena",
           titulo: "Password recovery",
           resumen: "The link exists but does nothing.",
@@ -73,9 +65,9 @@ const MENU = {
         {
           id: "lint",
           titulo: "Linting",
-          resumen: "CI calls lint, but it is not set up.",
+          resumen: "There is no automatic style check.",
           detalle: `
-<p>Priority: <b>medium</b>. Size: <b>small</b>.</p><h3>Why</h3><p>CI calls lint, but it is not set up. There are unused variables and files that nothing detects.</p><h3>Done when</h3><p><code>npm run lint</code> exists in both parts and runs in CI.</p>
+<p>Priority: <b>medium</b>. Size: <b>small</b>.</p><h3>Why</h3><p>Linting is not set up. There are unused variables and files that nothing detects.</p><h3>Done when</h3><p><code>npm run lint</code> exists in both parts and runs in CI.</p>
 `,
         },
         {

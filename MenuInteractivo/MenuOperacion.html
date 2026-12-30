@@ -64,15 +64,15 @@ npm run dev</code></pre><p>The API uses port 4000 and the web app port 3000. Set
           resumen: "21 tests against a real database.",
           detalle: `
 <pre><code>cd Back
-DATABASE_URL=postgresql://... npm test</code></pre><p>They create users and boards and do not delete them: use a database only for testing.</p><table><tr><th>File</th><th>Checks</th></tr><tr><td><code>access.test.ts</code></td><td>Permissions by role and across boards</td></tr><tr><td><code>boards.test.ts</code></td><td>Order, profile, session and invalid data</td></tr><tr><td><code>auth_socket.test.ts</code></td><td>Live events and removal from a board</td></tr></table><p>The web app has no automated tests in the repository; check that it builds with <code>npm run build</code>.</p>
+DATABASE_URL=postgresql://... npm test</code></pre><p>They create users and boards and do not delete them: use a database only for testing.</p><table><tr><th>File</th><th>Checks</th></tr><tr><td><code>access.test.ts</code></td><td>Permissions by role and across boards</td></tr><tr><td><code>boards.test.ts</code></td><td>Order, profile, session and invalid data</td></tr><tr><td><code>auth_socket.test.ts</code></td><td>Live events and removal from a board</td></tr></table><p>Browser tests are in <code>e2e/tests</code> and run with <code>npm test</code> inside <code>e2e</code>.</p>
 `,
         },
         {
           id: "ci",
-          titulo: "Continuous integration",
-          resumen: "GitHub Actions on every push to main and every PR.",
+          titulo: "Automatic checks",
+          resumen: "A quick one on commit and a full one on push.",
           detalle: `
-<p>It applies the migrations to an empty database, builds both parts and runs the API tests. It is defined in <code>.github/workflows/ci.yml</code>.</p>
+<h3>On commit</h3><p>A quick check of types, <code>.env</code> files and merge conflicts. Enable it once per clone:</p><pre><code>git config core.hooksPath .githooks</code></pre><h3>On push</h3><table><tr><th>Job</th><th>Checks</th></tr><tr><td>API</td><td>Migrations, schema, build and tests</td></tr><tr><td>Web app</td><td>Types and build</td></tr><tr><td>Browser tests</td><td>The real app in a browser, and these menus</td></tr><tr><td>Docker</td><td>The images build and respond</td></tr><tr><td>Dependency audit</td><td>Only warns</td></tr></table><p>It is defined in <code>.github/workflows/ci.yml</code>.</p>
 `,
         },
       ],

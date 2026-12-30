@@ -66,7 +66,21 @@ cd Back
 DATABASE_URL=postgresql://... npm test
 ```
 
-The tests use a real database and do not delete what they create, so point them at a database used only for testing. They need the migrations applied first.
+The API tests need the migrations applied first. The browser tests apply them, build the app and start it on ports 3000 and 4000, which must be free:
+
+```bash
+cd Back && npm ci && npx prisma generate
+cd ../Front && npm ci
+cd ../e2e && npm ci && npx playwright install chromium
+DATABASE_URL=postgresql://... npm test
+```
+
+Both use a real database and do not delete what they create, so point them at a database used only for testing.
+
+## Checks on every change
+
+- **On commit:** a quick check of types, `.env` files and merge conflicts. Enable it once per clone with `git config core.hooksPath .githooks`.
+- **On push:** GitHub Actions tests the API, the web app, the app in a browser and Docker. See [CONTRIBUTING.md](CONTRIBUTING.md#automatic-checks).
 
 ## Documentation
 

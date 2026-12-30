@@ -16,6 +16,7 @@ Each fix is explained in `MenuInteractivo/MenuBugs.html`.
 - **Required:** set `JWT_SECRET`, apply the migrations, and deploy the API and the web app together.
 - Documentation: interactive menus, corrected README, and a new roadmap with its own interactive menu.
 - Repository: `.env`, `Back/prisma/dev.db` and `Back/dist` are no longer tracked. Back up your `.env` before updating.
+- Automatic checks: quick check on commit (`.githooks/pre-commit`) and a new GitHub Actions pipeline with browser tests (`e2e/`), Docker and time limits.
 - All Markdown documents and interactive menus are now in English.
 
 ### Earlier

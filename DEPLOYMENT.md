@@ -44,7 +44,8 @@ Managed infrastructure (ECS, EKS, GKE or Azure AKS) and a managed Postgres servi
 
 ## CI/CD
 
-- `.github/workflows/ci.yml` builds the backend and frontend, generates the Prisma client and runs `npx prisma migrate deploy` on the runner.
+- `.github/workflows/ci.yml` checks every push. See [CONTRIBUTING.md](CONTRIBUTING.md#automatic-checks).
+- There is no automatic deployment, because Padz has no server yet. When it does, add a job that only runs on `main` and needs all the others to pass.
 - Recommendation: separate the build, canary and deploy pipelines, and use `migrate deploy` only in controlled environments with backups.
 
 ## Rollback

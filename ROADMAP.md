@@ -21,7 +21,7 @@ Before publishing it again. None of this changes what users see.
 
 As of December 30, 2026, there are critical or high advisories in packages Padz uses directly or through others, including axios, vite, react-router and Socket.io.
 
-**Done when:** `npm audit` shows no high or critical advisories, and the tests and builds pass. After that, CI fails if a new one appears; today it ignores them with `|| true`.
+**Done when:** `npm audit` shows no high or critical advisories, and the tests and builds pass. After that, CI fails if a new one appears; today it only warns.
 
 ### Restrict allowed origins
 
@@ -47,16 +47,9 @@ To be able to change things without breaking others.
 
 | Improvement | Priority | Size |
 |---|---|---|
-| Browser tests in the repository | High | Medium |
 | Password recovery | High | Medium |
 | Linting | Medium | Small |
 | Logging and error tracking | Medium | Medium |
-
-### Browser tests in the repository
-
-The most serious bugs (moving cards, sessions, dark mode) were in the frontend, which has no automated tests.
-
-**Done when:** CI uses Playwright to test login, moving a card between lists, seeing the change in another browser, the viewer role and dark mode.
 
 ### Password recovery
 
@@ -66,7 +59,7 @@ The link exists but does nothing, so anyone who forgets their password loses the
 
 ### Linting
 
-CI calls lint, but it is not set up. There are unused variables and files that nothing detects.
+Linting is not set up. There are unused variables and files that nothing detects.
 
 **Done when:** `npm run lint` exists in both parts and runs in CI.
 
