@@ -17,6 +17,7 @@ Each fix is explained in `MenuInteractivo/MenuBugs.html`.
 - Documentation: interactive menus, corrected README, and a new roadmap with its own interactive menu.
 - Repository: `.env`, `Back/prisma/dev.db` and `Back/dist` are no longer tracked. Back up your `.env` before updating.
 - Automatic checks: quick check on commit (`.githooks/pre-commit`) and a new GitHub Actions pipeline with browser tests (`e2e/`), Docker and time limits.
+- `scripts/node-env.sh`: Node 22 inside the project folder, without installing it on the computer.
 - All Markdown documents and interactive menus are now in English.
 
 ### Earlier

@@ -40,7 +40,11 @@ The app runs at http://localhost and the API at http://localhost:4000. Migration
 
 ## Run without Docker
 
-Requires Node 22 and PostgreSQL 15.
+Requires Node 22 and PostgreSQL 15. If you do not have Node, this puts it inside the project folder without changing your computer (run it in each new terminal, from the repository root):
+
+```bash
+source scripts/node-env.sh
+```
 
 ```bash
 # API, at http://localhost:4000

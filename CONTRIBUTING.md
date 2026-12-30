@@ -41,7 +41,7 @@ Last reviewed: 2026-12-30
 
 ## Automatic checks
 
-Enable the commit check once per clone (it needs Node and `npm ci` in `Back` and `Front`):
+Enable the commit check once per clone (it needs `npm ci` in `Back` and `Front`, and Node, either installed or from `source scripts/node-env.sh`):
 
 ```bash
 git config core.hooksPath .githooks

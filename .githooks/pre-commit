@@ -5,6 +5,9 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 staged=$(git diff --cached --name-only --diff-filter=ACMR)
 fail=0
 
+# Uses the Node of this project if scripts/node-env.sh installed it
+[ -x .tools/node/bin/node ] && PATH="$PWD/.tools/node/bin:$PATH"
+
 if echo "$staged" | grep -E '(^|/)\.env(\.[^/]*)?$' | grep -v '\.env\.example$'; then
   echo "pre-commit: .env files can hold secrets. Unstage them with: git restore --staged <file>"
   fail=1
