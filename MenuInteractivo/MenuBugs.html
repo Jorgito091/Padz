@@ -247,10 +247,10 @@ const MENU = {
         },
         {
           id: "p-repo",
-          titulo: "Archivos que no deberían estar en Git",
-          resumen: ".env, dev.db y dist.",
+          titulo: "Limpiar el historial de Git",
+          resumen: ".env y dev.db siguen en commits viejos.",
           detalle: `
-<p><code>.env</code>, <code>Back/prisma/dev.db</code> y <code>Back/dist</code> siguen versionados. <code>dist</code> además está viejo: no incluye subtareas. Falta decidir si se quitan.</p>
+<p><code>.env</code>, <code>Back/prisma/dev.db</code> y <code>Back/dist</code> ya no se versionan, pero los commits anteriores los conservan. Si alguna clave de ahí se usa de verdad, hay que cambiarla.</p><p>Quien ya tenía el repositorio debe respaldar su <code>.env</code> antes de actualizar: Git lo borra de su carpeta al traer este cambio. <code>dist</code> se genera con <code>npm run build</code>.</p>
 `,
         },
         {
