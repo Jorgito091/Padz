@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
     DndContext,
+    useDroppable,
     closestCorners,
     DragOverlay,
     DragStartEvent,
@@ -19,6 +20,16 @@ import { SortableCard } from '../SortableCard';
 import { useAuth } from '../../context/AuthContext';
 import Logo from '../Logo';
 
+/** Makes the whole column a drop target; without it, empty lists cannot receive cards. */
+const CardColumn: React.FC<{ listId: string; children: React.ReactNode }> = ({ listId, children }) => {
+    const { setNodeRef } = useDroppable({ id: listId });
+    return (
+        <div ref={setNodeRef} className="flex-1 min-h-[80px] space-y-3 overflow-y-auto pr-1 scrollbar-hide">
+            {children}
+        </div>
+    );
+};
+
 interface BoardViewProps {
     board: Board;
     boardLoading: boolean;
@@ -27,6 +38,7 @@ interface BoardViewProps {
     onDragStart: (event: DragStartEvent) => void;
     onDragOver: (event: DragOverEvent) => void;
     onDragEnd: (event: DragEndEvent) => void;
+    onDragCancel: () => void;
     onCreateList: (title: string) => Promise<boolean>;
     onDeleteList: (id: string) => Promise<void>;
     onCreateCard: (title: string, listId: string) => Promise<boolean>;
@@ -43,6 +55,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
     onDragStart,
     onDragOver,
     onDragEnd,
+    onDragCancel,
     onCreateList,
     onDeleteList,
     onCreateCard,
@@ -92,9 +105,10 @@ export const BoardView: React.FC<BoardViewProps> = ({
         <DndContext
             sensors={sensors}
             collisionDetection={closestCorners}
-            onDragStart={canEdit ? onDragStart : undefined}
-            onDragOver={canEdit ? onDragOver : undefined}
-            onDragEnd={canEdit ? onDragEnd : undefined}
+            onDragStart={onDragStart}
+            onDragOver={onDragOver}
+            onDragEnd={onDragEnd}
+            onDragCancel={onDragCancel}
         >
             <div className={`flex h-full min-h-0 gap-6 overflow-x-auto overflow-y-hidden items-start scrollbar-hide pb-4 ${className ?? ''}`.trim()}>
                 {board.lists?.map((list) => (
@@ -126,7 +140,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                             items={list.cards}
                             strategy={verticalListSortingStrategy}
                         >
-                            <div className="flex-1 min-h-0 space-y-3 overflow-y-auto pr-1 scrollbar-hide">
+                            <CardColumn listId={list.id}>
                                 {list.cards.map((card) => (
                                     <SortableCard
                                         key={card.id}
@@ -134,8 +148,9 @@ export const BoardView: React.FC<BoardViewProps> = ({
                                         title={card.title}
                                         description={card.description}
                                         onClick={() => onEditCard(card)}
-                                        onEdit={() => onEditCard(card)}
-                                        onDelete={() => onDeleteCard(card.id, list.id)}
+                                        disabled={!canEdit}
+                                        onEdit={canEdit ? () => onEditCard(card) : undefined}
+                                        onDelete={canEdit ? () => onDeleteCard(card.id, list.id) : undefined}
                                         labels={card.labels}
                                         assignees={card.assignees}
                                         dueDate={card.dueDate}
@@ -143,7 +158,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                                         checklists={card.checklists}
                                     />
                                 ))}
-                            </div>
+                            </CardColumn>
                         </SortableContext>
 
                         {canEdit && (
@@ -205,7 +220,7 @@ export const BoardView: React.FC<BoardViewProps> = ({
                             />
                             <div className="flex gap-2">
                                 <button type="submit" className="flex-1 py-2 bg-[#111111] text-white rounded-lg text-sm font-medium shadow-sm">Crear lista</button>
-                                <button onClick={() => setIsCreatingList(false)} className="px-3 py-2 bg-white/70 rounded-lg text-[#6b6b6f] border border-black/10"><X size={18} /></button>
+                                <button type="button" onClick={() => setIsCreatingList(false)} className="px-3 py-2 bg-white/70 rounded-lg text-[#6b6b6f] border border-black/10"><X size={18} /></button>
                             </div>
                         </form>
                     ) : (

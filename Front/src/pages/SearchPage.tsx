@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import { useAuth } from '../context/AuthContext';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import searchService from '../services/search';
 import api from '../services/api';
 
 const SearchPage: React.FC = () => {
-  const { user } = useAuth();
   const [q, setQ] = useState('');
   const [selectedLabelIds, setSelectedLabelIds] = useState<string[]>([]);
   const [assignedTo, setAssignedTo] = useState('');
@@ -18,7 +18,8 @@ const SearchPage: React.FC = () => {
   const [results, setResults] = useState<any[]>([]);
   const [meta, setMeta] = useState<{ total: number; page: number; limit: number } | null>(null);
   const [loading, setLoading] = useState(false);
-  const [page, setPage] = useState(1);
+  // Ignores responses from searches that are no longer the latest one
+  const lastSearch = useRef(0);
 
   useEffect(() => {
     const loadBoards = async () => {
@@ -33,6 +34,10 @@ const SearchPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    // Labels and members belong to one board: the previous selection no longer applies
+    setSelectedLabelIds([]);
+    setAssignedTo('');
+    let cancelled = false;
     const loadBoardRelated = async () => {
       if (!boardId) {
         setLabels([]);
@@ -44,19 +49,25 @@ const SearchPage: React.FC = () => {
           api.get(`/labels/board/${boardId}`),
           api.get(`/members/${boardId}`)
         ]);
+        if (cancelled) return;
         setLabels(lResp.data || []);
-        setMembers(mResp.data || []);
+        // The API returns members without the owner
+        const board = boards.find(b => b.id === boardId);
+        const owner = board ? [{ userId: board.ownerId, user: board.owner }] : [];
+        setMembers([...owner, ...(mResp.data || [])]);
       } catch (err) {
+        if (cancelled) return;
         console.error('Failed to load labels/members', err);
         setLabels([]);
         setMembers([]);
       }
     };
     loadBoardRelated();
+    return () => { cancelled = true; };
   }, [boardId]);
 
-  const handleSearch = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
+  const search = async (page: number) => {
+    const id = ++lastSearch.current;
     setLoading(true);
     try {
       const params: any = { q, page, limit: 20 };
@@ -65,22 +76,23 @@ const SearchPage: React.FC = () => {
       if (boardId) params.boardId = boardId;
       if (isDone) params.isDone = isDone;
       const resp = await searchService.searchCards(params);
+      if (id !== lastSearch.current) return;
       setResults(resp.data.data || []);
       setMeta(resp.data.meta || null);
     } catch (err) {
+      if (id !== lastSearch.current) return;
       console.error(err);
       setResults([]);
       setMeta(null);
     } finally {
-      setLoading(false);
+      if (id === lastSearch.current) setLoading(false);
     }
   };
 
   useEffect(() => {
-    // run search when page changes
-    handleSearch();
+    search(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page]);
+  }, []);
 
   const toggleLabel = (id: string) => {
     setSelectedLabelIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
@@ -89,15 +101,16 @@ const SearchPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#f5f2ec] text-[#111111] px-6 py-8">
       <div className="mx-auto max-w-6xl">
+      <Link to="/" className="inline-flex items-center gap-2 mb-6 text-sm font-medium text-[#6b6b6f] hover:text-[#111111]"><ArrowLeft size={16} /> Volver a tableros</Link>
       <h1 className="text-3xl font-semibold mb-2">Búsqueda avanzada</h1>
       <p className="text-[#6b6b6f] mb-6">Filtra tarjetas con una interfaz limpia y directa.</p>
 
-      <form onSubmit={handleSearch} className="flex flex-col gap-3 max-w-4xl">
+      <form onSubmit={(e) => { e.preventDefault(); search(1); }} className="flex flex-col gap-3 max-w-4xl">
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Texto libre (título/descripcion)" className="p-3 rounded-xl bg-white border border-black/10 text-[#111111] placeholder:text-[#8b8b8f]" />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <select value={boardId} onChange={e => setBoardId(e.target.value)} className="p-3 rounded-xl bg-white border border-black/10 text-[#111111]">
-            <option value="">Seleccionar board (opcional)</option>
+            <option value="">Seleccionar tablero (opcional)</option>
             {boards.map(b => (
               <option key={b.id} value={b.id}>{b.title}</option>
             ))}
@@ -133,7 +146,7 @@ const SearchPage: React.FC = () => {
 
         <div className="flex gap-2">
           <button className="px-4 py-2 bg-[#111111] text-white rounded-xl font-medium">Buscar</button>
-          <button type="button" className="px-4 py-2 bg-white border border-black/10 rounded-xl text-[#111111]" onClick={() => { setQ(''); setSelectedLabelIds([]); setAssignedTo(''); setBoardId(''); setIsDone(''); setPage(1); setResults([]); setMeta(null); }}>Limpiar</button>
+          <button type="button" className="px-4 py-2 bg-white border border-black/10 rounded-xl text-[#111111]" onClick={() => { setQ(''); setSelectedLabelIds([]); setAssignedTo(''); setBoardId(''); setIsDone(''); lastSearch.current++; setLoading(false); setResults([]); setMeta(null); }}>Limpiar</button>
         </div>
       </form>
 
@@ -142,15 +155,15 @@ const SearchPage: React.FC = () => {
           <div>Cargando...</div>
         ) : (
           <>
-            <div className="text-sm text-[#6b6b6f] mb-3">{meta ? `Resultados: ${meta.total} — Página ${meta.page}` : ''}</div>
+            <div className="text-sm text-[#6b6b6f] mb-3">{meta ? `Resultados: ${meta.total} · Página ${meta.page}` : ''}</div>
             <div className="grid gap-3">
               {results.map((card) => (
-                <div key={card.id} className="p-4 bg-white rounded-2xl border border-black/10">
+                <Link key={card.id} to={`/?board=${card.list?.boardId}&card=${card.id}`} className="block p-4 bg-white rounded-2xl border border-black/10 hover:border-black/20 transition-colors">
                   <div className="flex justify-between items-start">
                     <div>
                       <div className="font-semibold text-lg text-[#111111]">{card.title}</div>
                       <div className="text-sm text-[#6b6b6f]">{card.description}</div>
-                      <div className="text-xs text-[#8b8b8f] mt-2">Lista: {card.list?.title} — BoardId: {card.list?.boardId}</div>
+                      <div className="text-xs text-[#8b8b8f] mt-2">{card.list?.board?.title} · Lista: {card.list?.title}</div>
                     </div>
                     <div className="text-right">
                       <div className="text-xs text-[#8b8b8f]">Actualizado: {new Date(card.updatedAt).toLocaleString()}</div>
@@ -161,15 +174,15 @@ const SearchPage: React.FC = () => {
                       <span key={l.label.id} className="px-2 py-1 text-xs rounded-full border border-black/10 bg-[#f5f2ec] text-[#111111]">{l.label.name}</span>
                     ))}
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
 
             {meta && meta.total > meta.limit && (
               <div className="flex items-center justify-center gap-3 mt-6">
-                <button className="px-3 py-1 bg-white border border-black/10 rounded-lg text-[#111111]" onClick={() => setPage(p => Math.max(1, p - 1))}>Anterior</button>
+                <button disabled={meta.page <= 1} className="px-3 py-1 bg-white border border-black/10 rounded-lg text-[#111111] disabled:opacity-40" onClick={() => search(meta.page - 1)}>Anterior</button>
                 <div className="text-sm text-[#6b6b6f]">{meta.page} / {Math.ceil(meta.total / meta.limit)}</div>
-                <button className="px-3 py-1 bg-white border border-black/10 rounded-lg text-[#111111]" onClick={() => setPage(p => p + 1)}>Siguiente</button>
+                <button disabled={meta.page * meta.limit >= meta.total} className="px-3 py-1 bg-white border border-black/10 rounded-lg text-[#111111] disabled:opacity-40" onClick={() => search(meta.page + 1)}>Siguiente</button>
               </div>
             )}
           </>

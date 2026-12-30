@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { UserCog, LogOut, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
-import api from '../../services/api';
+import api, { getErrorMessage } from '../../services/api';
 
 interface ProfileModalProps {
     onClose: () => void;
@@ -13,6 +13,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose }) => {
     const { user, logout, updateUser } = useAuth();
     const { theme, setTheme } = useTheme();
     const [userForm, setUserForm] = useState({ name: '', avatar: '' });
+    const [error, setError] = useState('');
     const [pendingTheme, setPendingTheme] = useState(theme);
 
     useEffect(() => {
@@ -28,13 +29,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose }) => {
     const handleUpdateProfile = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            const response = await api.put('/auth/profile', userForm);
+            setError('');
+            const response = await api.put('/auth/profile', {
+                name: userForm.name.trim(),
+                avatar: userForm.avatar.trim()
+            });
             const { user: updatedUser } = response.data;
             updateUser(updatedUser);
             setTheme(pendingTheme);
             onClose();
         } catch (error) {
             console.error('Error updating profile:', error);
+            setError(getErrorMessage(error, 'No se pudo guardar el perfil.'));
         }
     };
 
@@ -59,6 +65,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose }) => {
                         <input
                             type="text"
                             value={userForm.name}
+                            required
                             onChange={(e) => setUserForm({ ...userForm, name: e.target.value })}
                             className="w-full bg-[#f5f2ec] border border-black/10 rounded-xl p-3 text-[#111111] focus:outline-none focus:border-black/20 transition-colors"
                         />
@@ -66,7 +73,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose }) => {
                     <div>
                         <label className="block text-sm font-medium text-[#6b6b6f] mb-1">Avatar URL (Opcional)</label>
                         <input
-                            type="text"
+                            type="url"
                             value={userForm.avatar}
                             onChange={(e) => setUserForm({ ...userForm, avatar: e.target.value })}
                             className="w-full bg-[#f5f2ec] border border-black/10 rounded-xl p-3 text-[#111111] focus:outline-none focus:border-black/20 transition-colors"
@@ -96,6 +103,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ onClose }) => {
                             })}
                         </div>
                     </div>
+                    {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
                     <div className="flex justify-end gap-3 pt-4">
                         <button
                             type="button"

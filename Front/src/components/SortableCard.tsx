@@ -8,6 +8,7 @@ import { getChecklistProgress } from './card/CardChecklists';
 
 interface CardProps {
     id: string;
+    disabled?: boolean;
     title: string;
     description?: string;
     onClick?: () => void;
@@ -15,12 +16,12 @@ interface CardProps {
     onDelete?: () => void;
     labels?: { label: { color: string, name: string } }[];
     assignees?: { user: { id: string, name: string, avatar?: string } }[];
-    dueDate?: string;
+    dueDate?: string | null;
     isDone?: boolean;
     checklists?: ChecklistData[];
 }
 
-export const SortableCard: React.FC<CardProps> = ({ id, title, description, onClick, onEdit, onDelete, labels, assignees, dueDate, isDone, checklists }) => {
+export const SortableCard: React.FC<CardProps> = ({ id, disabled = false, title, description, onClick, onEdit, onDelete, labels, assignees, dueDate, isDone, checklists }) => {
     const checklistProgress = getChecklistProgress(checklists);
     const {
         attributes,
@@ -29,7 +30,7 @@ export const SortableCard: React.FC<CardProps> = ({ id, title, description, onCl
         transform,
         transition,
         isDragging,
-    } = useSortable({ id });
+    } = useSortable({ id, disabled });
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -80,9 +81,9 @@ export const SortableCard: React.FC<CardProps> = ({ id, title, description, onCl
                                     <div className={`flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded border transition-colors ${isDone
                                         ? 'bg-[#f5f2ec] text-[#111111] border-black/10'
                                         : new Date(dueDate) < new Date()
-                                            ? 'bg-[#f5f2ec] text-[#6b6b6f] border-black/10'
+                                            ? 'bg-red-50 text-red-700 border-red-200'
                                             : new Date(dueDate).getTime() - new Date().getTime() < 86400000
-                                                ? 'bg-[#f5f2ec] text-[#6b6b6f] border-black/10'
+                                                ? 'bg-amber-50 text-amber-800 border-amber-200'
                                                 : 'bg-[#f5f2ec] text-[#6b6b6f] border-black/10'
                                         }`}>
                                         {isDone ? <CheckCircle2 size={10} /> : <Clock size={10} />}

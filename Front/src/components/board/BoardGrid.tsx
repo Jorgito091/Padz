@@ -8,6 +8,7 @@ import { SortableContext, rectSortingStrategy } from '@dnd-kit/sortable';
 
 interface BoardGridProps {
     boards: Board[];
+    loading: boolean;
     searchTerm: string;
     onSearchChange: (val: string) => void;
     onCreateBoard: () => void;
@@ -19,11 +20,13 @@ interface BoardGridProps {
     sensors: any;
     onDragStart: (event: any) => void;
     onDragEnd: (event: any) => void;
+    onDragCancel: () => void;
     user: any;
 }
 
 export const BoardGrid: React.FC<BoardGridProps> = ({
     boards,
+    loading,
     searchTerm,
     onSearchChange,
     onCreateBoard,
@@ -35,6 +38,7 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
     sensors,
     onDragStart,
     onDragEnd,
+    onDragCancel,
     user
 }) => {
     const filteredBoards = boards.filter(b =>
@@ -94,11 +98,15 @@ export const BoardGrid: React.FC<BoardGridProps> = ({
                 </div>
             </div>
 
-            <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onDragStart} onDragEnd={onDragEnd}>
+            <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={onDragCancel}>
                 {renderBoardSection("Destacados", starredBoards, <Star className="text-orange-500 fill-orange-500" size={20} />)}
                 {renderBoardSection("Todos los Tableros", otherBoards)}
 
-                {filteredBoards.length === 0 && (
+                {loading && boards.length === 0 && (
+                    <p className="text-center py-20 text-[#6b6b6f] font-medium">Cargando tableros...</p>
+                )}
+
+                {!loading && filteredBoards.length === 0 && (
                     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center py-20 bg-white rounded-3xl border border-dashed border-black/10">
                         <p className="text-[#6b6b6f] text-lg font-medium">No se encontraron tableros</p>
                         <button onClick={onCreateBoard} className="mt-4 text-[#111111] font-medium hover:underline transition-colors underline-offset-4">Crear uno nuevo</button>

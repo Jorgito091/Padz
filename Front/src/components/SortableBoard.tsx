@@ -2,7 +2,7 @@ import React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { motion } from 'framer-motion';
-import { Star, Trash2, LogOut } from 'lucide-react';
+import { Star, Trash2, LogOut, Pencil } from 'lucide-react';
 import { Board } from '../types';
 
 interface Props {
@@ -105,6 +105,15 @@ export const SortableBoard: React.FC<Props> = ({
                     <div className="flex justify-between items-start mb-auto pl-8">
                         <h3 className={`text-xl font-semibold transition-colors uppercase tracking-tight line-clamp-2 pr-8 ${boardTextClass}`}>{board.title}</h3>
                         <div className="flex gap-2">
+                            {isOwner && (
+                                <button
+                                    onClick={onEdit}
+                                    className={`p-2 hover:bg-white/20 rounded-lg transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 flex-shrink-0 ring-1 ring-white/20 ${boardTextClass}`}
+                                    title="Editar tablero"
+                                >
+                                    <Pencil size={16} />
+                                </button>
+                            )}
                             <button
                                 onClick={onDelete}
                                 className={`p-2 hover:bg-white/20 rounded-lg transition-colors opacity-0 group-hover:opacity-100 flex-shrink-0 ring-1 ring-white/20 ${boardTextClass}`}

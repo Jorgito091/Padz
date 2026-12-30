@@ -9,7 +9,7 @@ import {
     Check,
     ListTodo,
 } from 'lucide-react';
-import api from '../../services/api';
+import api, { getErrorMessage } from '../../services/api';
 import { ChecklistData } from '../../types';
 
 interface CardChecklistsProps {
@@ -26,17 +26,12 @@ interface EditDraft {
 }
 
 function getApiErrorMessage(error: unknown): string {
-    const err = error as { response?: { status?: number; data?: { message?: string } }; message?: string };
-    const status = err.response?.status;
-    const msg = err.response?.data?.message;
+    const status = (error as { response?: { status?: number } }).response?.status;
 
-    if (status === 404) {
-        return 'El servidor no tiene la función de subtareas (reconstruye el contenedor «back»).';
-    }
+    if (status === 404) return 'Este elemento ya no existe. Puede que alguien lo haya eliminado.';
     if (status === 403) return 'No tienes permiso para editar esta tarjeta.';
     if (status === 401) return 'Sesión expirada. Vuelve a iniciar sesión.';
-    if (status === 500) return 'Error en el servidor. ¿Aplicaste las migraciones de la base de datos?';
-    return msg || err.message || 'No se pudo conectar con el servidor.';
+    return getErrorMessage(error, 'No se pudo conectar con el servidor.');
 }
 
 function listProgress(checklist: ChecklistData) {
@@ -148,30 +143,27 @@ export const CardChecklists: React.FC<CardChecklistsProps> = ({ cardId, canEdit,
             return;
         }
 
+        // Validate everything before saving anything, so edits are not left half-applied
+        const keptItems = checklist.items.filter((item) => !editDraft.removedItemIds.includes(item.id));
+        if (keptItems.some((item) => !editDraft.items[item.id]?.trim())) {
+            setActionError('Cada subtarea debe tener un nombre.');
+            return;
+        }
+
         setIsSavingEdit(true);
         setActionError(null);
 
         try {
             if (listTitle !== checklist.title) {
-    await api.put(`/checklists/${editingChecklistId}`, { title: listTitle, order: checklist.order });
-    // Optimistically update local state to reflect the new title
-    setChecklists(prev =>
-        prev.map(c => (c.id === editingChecklistId ? { ...c, title: listTitle } : c))
-    );
-}
+                await api.put(`/checklists/${editingChecklistId}`, { title: listTitle });
+            }
 
             for (const itemId of editDraft.removedItemIds) {
                 await api.delete(`/checklists/items/${itemId}`);
             }
 
-            for (const item of checklist.items) {
-                if (editDraft.removedItemIds.includes(item.id)) continue;
-                const draftTitle = editDraft.items[item.id]?.trim();
-                if (!draftTitle) {
-                    setActionError('Cada subtarea debe tener un nombre.');
-                    setIsSavingEdit(false);
-                    return;
-                }
+            for (const item of keptItems) {
+                const draftTitle = editDraft.items[item.id].trim();
                 if (draftTitle !== item.title) {
                     await api.put(`/checklists/items/${item.id}`, { title: draftTitle });
                 }
@@ -190,6 +182,7 @@ export const CardChecklists: React.FC<CardChecklistsProps> = ({ cardId, canEdit,
             cancelEditing();
         } catch (error) {
             console.error('Error saving checklist edits:', error);
+            await fetchChecklists();
             setActionError(getApiErrorMessage(error));
         } finally {
             setIsSavingEdit(false);
@@ -225,12 +218,13 @@ export const CardChecklists: React.FC<CardChecklistsProps> = ({ cardId, canEdit,
             onUpdate();
         } catch (error) {
             console.error('Error updating item:', error);
+            setActionError(getApiErrorMessage(error));
             fetchChecklists();
         }
     };
 
-    const handleQuickAddItem = async (checklistId: string, title: string) => {
-        if (!title.trim()) return;
+    const handleQuickAddItem = async (checklistId: string, title: string): Promise<boolean> => {
+        if (!title.trim()) return false;
         setAddingItemChecklistId(checklistId);
         setActionError(null);
         try {
@@ -241,9 +235,11 @@ export const CardChecklists: React.FC<CardChecklistsProps> = ({ cardId, canEdit,
                 )
             );
             onUpdate();
+            return true;
         } catch (error) {
             console.error('Error adding item:', error);
             setActionError(getApiErrorMessage(error));
+            return false;
         } finally {
             setAddingItemChecklistId(null);
         }
@@ -440,7 +436,7 @@ function ViewChecklistPanel({
     onEdit: () => void;
     onDelete: () => void;
     onToggleItem: (id: string, isDone: boolean) => void;
-    onQuickAdd: (title: string) => Promise<void>;
+    onQuickAdd: (title: string) => Promise<boolean>;
 }) {
     return (
         <>
@@ -634,14 +630,14 @@ function QuickAddRow({
     onAdd,
 }: {
     isLoading: boolean;
-    onAdd: (title: string) => Promise<void>;
+    onAdd: (title: string) => Promise<boolean>;
 }) {
     const [text, setText] = useState('');
 
     const submit = async () => {
-        if (!text.trim()) return;
-        await onAdd(text);
-        setText('');
+        if (!text.trim() || isLoading) return;
+        // If it failed, the text stays so it can be retried
+        if (await onAdd(text)) setText('');
     };
 
     return (

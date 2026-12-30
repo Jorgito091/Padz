@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, Loader2, Trash2 } from 'lucide-react';
 import { Board } from '../../types';
-import api from '../../services/api';
+import api, { getErrorMessage } from '../../services/api';
 
 interface MembersModalProps {
     board: Board;
@@ -31,7 +31,7 @@ export const MembersModal: React.FC<MembersModalProps> = ({ board, user, onClose
             onUpdate();
             setInviteEmail('');
         } catch (error: any) {
-            alert(error.response?.data?.error || 'Error al invitar miembro');
+            alert(getErrorMessage(error, 'Error al invitar miembro'));
         } finally {
             setIsInviting(false);
         }
@@ -48,17 +48,22 @@ export const MembersModal: React.FC<MembersModalProps> = ({ board, user, onClose
             onUpdate();
         } catch (error) {
             console.error('Error updating role:', error);
+            alert(getErrorMessage(error, 'Error al cambiar el rol'));
         } finally {
             setUpdatingUserId(null);
         }
     };
 
     const handleRemoveMember = async (memberUserId: string) => {
+        const isSelf = memberUserId === user?.id;
+        if (!window.confirm(isSelf ? '¿Salir de este tablero?' : '¿Quitar a este miembro del tablero?')) return;
         try {
             await api.delete(`/members/${board.id}/${memberUserId}`);
+            if (isSelf) onClose();
             onUpdate();
         } catch (error) {
             console.error('Error removing member:', error);
+            alert(getErrorMessage(error, 'Error al quitar al miembro'));
         }
     };
 

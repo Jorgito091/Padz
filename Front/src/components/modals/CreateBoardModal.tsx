@@ -5,7 +5,7 @@ import { Board } from '../../types';
 interface CreateBoardModalProps {
     editingBoard: Board | null;
     onClose: () => void;
-    onSave: (boardForm: { title: string; description: string; bgColor: string }) => Promise<void>;
+    onSave: (boardForm: { title: string; description: string; bgColor: string }) => Promise<boolean>;
 }
 
 const colorOptions = [
@@ -32,6 +32,8 @@ export const CreateBoardModal: React.FC<CreateBoardModalProps> = ({ editingBoard
         description: '',
         bgColor: defaultBoardColor
     });
+    const [error, setError] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
     const [customColor, setCustomColor] = useState(defaultBoardColor);
 
     useEffect(() => {
@@ -50,7 +52,11 @@ export const CreateBoardModal: React.FC<CreateBoardModalProps> = ({ editingBoard
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        await onSave(boardForm);
+        setError('');
+        setIsSaving(true);
+        const saved = await onSave({ ...boardForm, title: boardForm.title.trim() });
+        setIsSaving(false);
+        if (!saved) setError('No se pudo guardar el tablero. Revisa el título e intenta de nuevo.');
     };
 
     const handleCustomColorChange = (value: string) => {
@@ -136,6 +142,7 @@ export const CreateBoardModal: React.FC<CreateBoardModalProps> = ({ editingBoard
                             </button>
                         </div>
                     </div>
+                    {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
                     <div className="flex justify-end gap-3 pt-4">
                         <button
                             type="button"
@@ -146,7 +153,8 @@ export const CreateBoardModal: React.FC<CreateBoardModalProps> = ({ editingBoard
                         </button>
                         <button
                             type="submit"
-                            className="px-4 py-2 bg-[#111111] text-white rounded-lg font-medium transition-colors"
+                            disabled={isSaving}
+                            className="px-4 py-2 bg-[#111111] text-white rounded-lg font-medium transition-colors disabled:opacity-50"
                         >
                             {editingBoard ? 'Guardar Cambios' : 'Crear Tablero'}
                         </button>

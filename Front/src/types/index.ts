@@ -65,7 +65,7 @@ export interface Card {
             avatar?: string;
         };
     }[];
-    dueDate?: string;
+    dueDate?: string | null;
     isDone?: boolean;
     checklists?: ChecklistData[];
 }

@@ -4,13 +4,14 @@ import { Board } from '../../types';
 
 interface BoardHeaderProps {
     board: Board;
+    isOwner: boolean;
     onBack: () => void;
     onMembersClick: () => void;
     onSettingsClick: () => void;
     className?: string;
 }
 
-export const BoardHeader: React.FC<BoardHeaderProps> = ({ board, onBack, onMembersClick, onSettingsClick, className }) => {
+export const BoardHeader: React.FC<BoardHeaderProps> = ({ board, isOwner, onBack, onMembersClick, onSettingsClick, className }) => {
     return (
         <div className={`relative mb-8 overflow-hidden rounded-[28px] border border-white/30 bg-white/55 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.08)] backdrop-blur-xl transition-colors ${className ?? ''}`.trim()}>
             <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-white/20 to-transparent pointer-events-none" />
@@ -66,14 +67,14 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({ board, onBack, onMembe
             </div>
             </div>
 
-            <button
+            {isOwner && <button
                 onClick={onSettingsClick}
                 className="relative z-10 p-2.5 bg-white/80 border border-black/10 rounded-xl text-[#6b6b6f] hover:text-[#111111] transition-colors hover:bg-white flex items-center gap-2 font-medium"
                 title="Configuración del tablero"
             >
                 <Settings size={20} />
                 <span className="text-sm hidden sm:inline">Ajustes</span>
-            </button>
+            </button>}
         </div>
     );
 };

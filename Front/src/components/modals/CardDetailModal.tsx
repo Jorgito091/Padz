@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Trash2, Send, Pencil, Mail, Check } from 'lucide-react';
 import { Card, Board, CommentData, LabelData } from '../../types';
-import api from '../../services/api';
+import api, { getErrorMessage } from '../../services/api';
 import Logo from '../Logo';
 import { CardChecklists } from '../card/CardChecklists';
 
@@ -14,10 +14,17 @@ interface CardDetailModalProps {
     onUpdate: () => void;
 }
 
+const formatToLocalISO = (dateStr: string | null | undefined) => {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    const tzOffset = date.getTimezoneOffset() * 60000;
+    return new Date(date.getTime() - tzOffset).toISOString().slice(0, 16);
+};
+
 export const CardDetailModal: React.FC<CardDetailModalProps> = ({ card, board, user, onClose, onUpdate }) => {
     const [editTitle, setEditTitle] = useState(card.title);
     const [editDescription, setEditDescription] = useState(card.description || '');
-    const [editDueDate, setEditDueDate] = useState('');
+    const [editDueDate, setEditDueDate] = useState(formatToLocalISO(card.dueDate));
     const [editIsDone, setEditIsDone] = useState(card.isDone || false);
 
     const [comments, setComments] = useState<CommentData[]>([]);
@@ -29,20 +36,15 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({ card, board, u
     const [newLabelForm, setNewLabelForm] = useState({ name: '', color: '#f97316' });
     const [isCreatingLabel, setIsCreatingLabel] = useState(false);
 
+    // One effect per field: a refresh of the card only touches what actually
+    // changed and does not erase what the user is typing in another field.
+    useEffect(() => setEditTitle(card.title), [card.id, card.title]);
+    useEffect(() => setEditDescription(card.description || ''), [card.id, card.description]);
+    useEffect(() => setEditDueDate(formatToLocalISO(card.dueDate)), [card.id, card.dueDate]);
+    useEffect(() => setEditIsDone(card.isDone || false), [card.id, card.isDone]);
     useEffect(() => {
-        setEditTitle(card.title);
-        setEditDescription(card.description || '');
-        setEditDueDate(formatToLocalISO(card.dueDate));
-        setEditIsDone(card.isDone || false);
         fetchComments();
-    }, [card]);
-
-    const formatToLocalISO = (dateStr: string | null | undefined) => {
-        if (!dateStr) return '';
-        const date = new Date(dateStr);
-        const tzOffset = date.getTimezoneOffset() * 60000;
-        return new Date(date.getTime() - tzOffset).toISOString().slice(0, 16);
-    };
+    }, [card.id]);
 
     const fetchComments = async () => {
         try {
@@ -57,21 +59,54 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({ card, board, u
     const isOwner = board.ownerId === user?.id;
     const canEdit = isOwner || userRole === 'MEMBER';
 
-    const handleUpdate = async (e?: React.FormEvent) => {
-        if (!canEdit) return;
-        if (e) e.preventDefault();
+    // The owner is not in board.members, but can be assigned too
+    const assignableUsers = [
+        ...(board.owner ? [{ id: board.ownerId, name: board.owner.name, avatar: board.owner.avatar }] : []),
+        ...(board.members?.map(m => m.user) ?? [])
+    ];
+
+    /** Sends only the given fields, so it never overwrites the card's position or list. */
+    const saveCard = async (changes: { title?: string; description?: string; dueDate?: string | null; isDone?: boolean }) => {
+        if (!canEdit || Object.keys(changes).length === 0) return;
         try {
-            await api.put(`/cards/${card.id}`, {
-                title: editTitle,
-                description: editDescription,
-                order: card.order,
-                listId: card.listId,
-                dueDate: editDueDate ? new Date(editDueDate).toISOString() : null,
-                isDone: editIsDone
-            });
+            await api.put(`/cards/${card.id}`, changes);
             onUpdate();
         } catch (error) {
             console.error('Error updating card:', error);
+            alert(getErrorMessage(error, 'No se pudo guardar la tarjeta.'));
+        }
+    };
+
+    const saveTitle = () => {
+        const title = editTitle.trim();
+        if (!title) setEditTitle(card.title);
+        else if (title !== card.title) saveCard({ title });
+    };
+
+    const saveDescription = () => {
+        if (editDescription !== (card.description || '')) saveCard({ description: editDescription });
+    };
+
+    const saveDueDate = () => {
+        if (editDueDate === formatToLocalISO(card.dueDate)) return;
+        saveCard({ dueDate: editDueDate ? new Date(editDueDate).toISOString() : null });
+    };
+
+    const handleToggleDone = () => {
+        if (!canEdit) return;
+        setEditIsDone(!editIsDone);
+        saveCard({ isDone: !editIsDone });
+    };
+
+    const handleDeleteCard = async () => {
+        if (!window.confirm('¿Eliminar esta tarjeta definitivamente?')) return;
+        try {
+            await api.delete(`/cards/${card.id}`);
+            onUpdate();
+            onClose();
+        } catch (error) {
+            console.error('Error deleting card:', error);
+            alert(getErrorMessage(error, 'No se pudo eliminar la tarjeta.'));
         }
     };
 
@@ -84,7 +119,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({ card, board, u
                 cardId: card.id,
                 text: newComment
             });
-            setComments([response.data, ...comments]);
+            setComments(prev => [response.data, ...prev]);
             setNewComment('');
         } catch (error) {
             console.error('Error posting comment:', error);
@@ -96,7 +131,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({ card, board, u
     const handleDeleteComment = async (id: string) => {
         try {
             await api.delete(`/comments/${id}`);
-            setComments(comments.filter(c => c.id !== id));
+            setComments(prev => prev.filter(c => c.id !== id));
         } catch (error) {
             console.error('Error deleting comment:', error);
         }
@@ -156,6 +191,9 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({ card, board, u
             onUpdate();
         } catch (error) {
             console.error('Error creating label:', error);
+            alert((error as { response?: { status?: number } }).response?.status === 409
+                ? 'Ya existe una etiqueta con ese nombre.'
+                : getErrorMessage(error, 'No se pudo crear la etiqueta.'));
         } finally {
             setIsCreatingLabel(false);
         }
@@ -206,7 +244,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({ card, board, u
                                     type="text"
                                     readOnly={!canEdit}
                                     value={editTitle}
-                                    onBlur={() => handleUpdate()}
+                                    onBlur={saveTitle}
                                     onChange={(e) => setEditTitle(e.target.value)}
                                     className={`w-full bg-transparent border-none p-0 text-3xl font-semibold text-[#111111] focus:ring-0 placeholder:text-[#8b8b8f] transition-all mb-2 ${!canEdit ? 'cursor-default' : ''}`}
                                     placeholder="Título de la tarjeta..."
@@ -274,7 +312,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({ card, board, u
                                 <textarea
                                     readOnly={!canEdit}
                                     value={editDescription}
-                                    onBlur={() => handleUpdate()}
+                                    onBlur={saveDescription}
                                     onChange={(e) => setEditDescription(e.target.value)}
                                     className={`w-full bg-[#f5f2ec] border border-black/10 rounded-2xl p-4 text-[#111111] focus:outline-none focus:border-black/20 h-40 resize-none transition-colors placeholder:text-[#8b8b8f] leading-relaxed ${!canEdit ? 'cursor-default' : ''}`}
                                     placeholder={canEdit ? "Añade una descripción más detallada sobre esta tarea..." : "Sin descripción."}
@@ -344,7 +382,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({ card, board, u
 
                         {/* Sidebar Actions Column */}
                         <div className="space-y-6">
-                            <div className="space-y-2">
+                            {canEdit && <div className="space-y-2">
                                 <h4 className="text-[10px] font-medium text-[#6b6b6f] uppercase tracking-[0.2em]">Acciones</h4>
 
                                 <div className="space-y-2">
@@ -364,23 +402,23 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({ card, board, u
                                                     className="absolute left-0 right-0 mt-2 bg-white border border-black/10 rounded-2xl p-4 z-50 space-y-2 shadow-[0_16px_40px_rgba(0,0,0,0.08)]"
                                                 >
                                                     <div className="max-h-40 overflow-y-auto custom-scrollbar space-y-1">
-                                                        {board.members?.map(member => (
+                                                        {assignableUsers.map(member => (
                                                             <div
-                                                                key={member.user.id}
-                                                                onClick={() => handleAssignUser(member.user.id)}
-                                                                className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors ${card.assignees?.some(a => a.user.id === member.user.id) ? 'bg-[#f5f2ec] text-[#111111]' : 'hover:bg-[#f5f2ec] text-[#6b6b6f] hover:text-[#111111]'}`}
+                                                                key={member.id}
+                                                                onClick={() => handleAssignUser(member.id)}
+                                                                className={`flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors ${card.assignees?.some(a => a.user.id === member.id) ? 'bg-[#f5f2ec] text-[#111111]' : 'hover:bg-[#f5f2ec] text-[#6b6b6f] hover:text-[#111111]'}`}
                                                             >
                                                                 <div className="w-6 h-6 rounded-full bg-[#f5f2ec] overflow-hidden shrink-0 border border-black/10">
-                                                                    {member.user.avatar ? (
-                                                                        <img src={member.user.avatar} className="w-full h-full object-cover" alt="" />
+                                                                    {member.avatar ? (
+                                                                        <img src={member.avatar} className="w-full h-full object-cover" alt="" />
                                                                     ) : (
                                                                         <div className="w-full h-full flex items-center justify-center text-[8px] font-semibold text-[#111111]">
-                                                                            {member.user.name.charAt(0).toUpperCase()}
+                                                                            {member.name.charAt(0).toUpperCase()}
                                                                         </div>
                                                                     )}
                                                                 </div>
-                                                                <span className="text-xs font-semibold truncate">{member.user.name}</span>
-                                                                {card.assignees?.some(a => a.user.id === member.user.id) && <Check size={12} className="ml-auto" />}
+                                                                <span className="text-xs font-semibold truncate">{member.name}</span>
+                                                                {card.assignees?.some(a => a.user.id === member.id) && <Check size={12} className="ml-auto" />}
                                                             </div>
                                                         ))}
                                                     </div>
@@ -445,7 +483,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({ card, board, u
                                         </AnimatePresence>
                                     </div>
                                 </div>
-                            </div>
+                            </div>}
 
                             <div className="space-y-2">
                                 <h4 className="text-[10px] font-medium text-[#6b6b6f] uppercase tracking-[0.2em]">Más</h4>
@@ -456,12 +494,8 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({ card, board, u
                                             type="datetime-local"
                                             readOnly={!canEdit}
                                             value={editDueDate}
-                                            onChange={(e) => {
-                                                if (!canEdit) return;
-                                                setEditDueDate(e.target.value);
-                                                // Handle update after state change
-                                                setTimeout(() => handleUpdate(), 100);
-                                            }}
+                                            onChange={(e) => canEdit && setEditDueDate(e.target.value)}
+                                            onBlur={saveDueDate}
                                             className={`w-full bg-[#f5f2ec] border border-black/10 rounded-xl p-2 text-xs text-[#111111] focus:outline-none focus:border-black/20 ${!canEdit ? 'cursor-default opacity-50' : ''}`}
                                         />
                                     </div>
@@ -469,22 +503,12 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({ card, board, u
                                     <div className="flex items-center justify-between">
                                         <span className="text-xs font-medium text-[#6b6b6f] uppercase tracking-widest">¿Terminado?</span>
                                         <button
-                                            onClick={() => {
-                                                if (!canEdit) return;
-                                                const newVal = !editIsDone;
-                                                setEditIsDone(newVal);
-                                                // Trigger update via a temporary state or direct call
-                                                const timer = setTimeout(() => {
-                                                    api.put(`/cards/${card.id}`, {
-                                                        title: editTitle,
-                                                        description: editDescription,
-                                                        order: card.order,
-                                                        listId: card.listId,
-                                                        dueDate: editDueDate ? new Date(editDueDate).toISOString() : null,
-                                                        isDone: newVal
-                                                    }).then(() => onUpdate());
-                                                }, 100);
-                                            }}
+                                            type="button"
+                                            role="switch"
+                                            aria-checked={editIsDone}
+                                            aria-label="Terminado"
+                                            disabled={!canEdit}
+                                            onClick={handleToggleDone}
                                             className={`w-12 h-6 rounded-full transition-colors relative border ${editIsDone ? 'bg-[#111111] border-[#111111]' : 'bg-[#f5f2ec] border-black/10'} ${!canEdit ? 'cursor-default' : ''}`}
                                         >
                                             <div className={`absolute top-1 w-3.5 h-3.5 rounded-full bg-white transition-colors ${editIsDone ? 'left-7' : 'left-1'}`} />
@@ -500,23 +524,14 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({ card, board, u
                 <div className="px-8 py-6 border-t border-black/10 bg-[#f5f2ec] flex justify-between items-center">
                     {canEdit && (
                         <button
-                            onClick={() => {
-                                if (window.confirm('¿Eliminar esta tarjeta definitivamente?')) {
-                                    api.delete(`/cards/${card.id}`).then(() => {
-                                        onUpdate();
-                                        onClose();
-                                    });
-                                }
-                            }}
+                            onClick={handleDeleteCard}
                             className="flex items-center gap-2 px-4 py-2 hover:bg-[#f5f2ec] text-[#6b6b6f] hover:text-[#111111] rounded-xl text-xs font-medium transition-all border border-transparent hover:border-black/10"
                         >
                             <Trash2 size={16} /> Eliminar Tarjeta
                         </button>
                     )}
-                    <div className="flex gap-3">
-                        <button onClick={onClose} className="px-6 py-2 hover:bg-white text-[#6b6b6f] font-medium rounded-xl text-xs transition-all">Cancelar</button>
-                        <button onClick={() => { handleUpdate(); onClose(); }} className="px-8 py-2 bg-[#111111] text-white font-medium rounded-xl text-xs transition-colors">Listo</button>
-                    </div>
+                    {/* Every field saves itself when it loses focus, so there is nothing to cancel */}
+                    <button onClick={onClose} className="ml-auto px-8 py-2 bg-[#111111] text-white font-medium rounded-xl text-xs transition-colors">Listo</button>
                 </div>
             </motion.div>
         </div>

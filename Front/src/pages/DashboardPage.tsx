@@ -1,30 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, LayoutGrid, ArrowLeft, LogOut, Loader2, X, Send, Trash2, Settings, UserCog, Star, Search } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Plus, UserCog, Search } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    DndContext,
-    DragOverlay,
-    closestCorners,
-    KeyboardSensor,
-    PointerSensor,
-    useSensor,
-    useSensors,
-    DragStartEvent,
-    DragOverEvent,
-    DragEndEvent,
-} from '@dnd-kit/core';
-import {
-    arrayMove,
-    SortableContext,
-    sortableKeyboardCoordinates,
-    verticalListSortingStrategy,
-    rectSortingStrategy,
-} from '@dnd-kit/sortable';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../components/Logo';
-import api from '../services/api';
-import { SortableCard } from '../components/SortableCard';
-import { SortableBoard } from '../components/SortableBoard';
 
 // Modular Components
 import { BoardGrid } from '../components/board/BoardGrid';
@@ -41,7 +20,7 @@ import { NotificationPanel } from '../components/NotificationPanel';
 import { useBoardData } from '../hooks/useBoardData';
 
 // Types
-import { Board, List, Card, LabelData, CommentData, BoardMember } from '../types';
+import { Board } from '../types';
 
 const isHexColor = (value?: string) => Boolean(value && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value));
 
@@ -56,18 +35,18 @@ const getBoardBackgroundStyle = (bgColor?: string): React.CSSProperties | undefi
 };
 
 const DashboardPage: React.FC = () => {
-    const { user, logout, updateUser } = useAuth();
+    const { user } = useAuth();
     const {
         view,
-        setView,
+        closeBoard,
+        openBoard,
+        refreshBoard,
         boards,
         selectedBoard,
-        setSelectedBoard,
         loading,
         boardLoading,
         activeId,
         sensors,
-        fetchBoardDetail,
         handleSaveBoard,
         handleDeleteBoard,
         handleToggleStar,
@@ -77,7 +56,8 @@ const DashboardPage: React.FC = () => {
         handleDeleteCard,
         handleDragStart,
         handleDragOver,
-        handleDragEnd
+        handleDragEnd,
+        handleDragCancel
     } = useBoardData(user);
 
     // Local UI State
@@ -85,8 +65,22 @@ const DashboardPage: React.FC = () => {
     const [isBoardModalOpen, setIsBoardModalOpen] = useState(false);
     const [editingBoard, setEditingBoard] = useState<Board | null>(null);
     const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
-    const [editingCard, setEditingCard] = useState<Card | null>(null);
+    const [editingCardId, setEditingCardId] = useState<string | null>(null);
     const [isMembersModalOpen, setIsMembersModalOpen] = useState(false);
+
+    // Taken from the board, not copied: the modal always shows the current card
+    // and closes on its own if someone deletes it.
+    const editingCard = selectedBoard?.lists?.flatMap(l => l.cards).find(c => c.id === editingCardId) ?? null;
+
+    // /?board=ID&card=ID opens a card directly (used by the search page)
+    const [searchParams, setSearchParams] = useSearchParams();
+    useEffect(() => {
+        const boardId = searchParams.get('board');
+        if (!boardId) return;
+        openBoard(boardId);
+        setEditingCardId(searchParams.get('card'));
+        setSearchParams({}, { replace: true });
+    }, [searchParams, setSearchParams, openBoard]);
 
     const openCreateBoardModal = () => {
         setEditingBoard(null);
@@ -101,12 +95,12 @@ const DashboardPage: React.FC = () => {
     const handleSaveBoardSubmit = async (boardForm: { title: string; description: string; bgColor: string }) => {
         const success = await handleSaveBoard(boardForm, editingBoard);
         if (success) setIsBoardModalOpen(false);
+        return Boolean(success);
     };
 
     const handleBoardClick = (board: Board) => {
-        setSelectedBoard(board);
-        setView('board');
-        fetchBoardDetail(board.id);
+        setEditingCardId(null);
+        openBoard(board.id, board);
     };
 
     // Wrappers for BoardGrid which passes MouseEvents
@@ -139,11 +133,11 @@ const DashboardPage: React.FC = () => {
             )}
 
             {/* Navbar */}
-            <nav className={`sticky top-0 z-50 backdrop-blur-md border-b border-black/10 flex justify-between items-center px-8 py-4 mb-8 transition-colors ${view === 'board' ? 'bg-white/50' : 'bg-white/75'}`}>
+            <nav className={`${view === 'board' ? 'board-fixed-theme ' : ''}sticky top-0 z-50 backdrop-blur-md border-b border-black/10 flex justify-between items-center px-4 sm:px-8 py-4 mb-8 transition-colors ${view === 'board' ? 'bg-white/50' : 'bg-white/75'}`}>
                 <div className="flex items-center gap-8">
                     <div
                         className="flex items-center gap-3 cursor-pointer group"
-                        onClick={() => setView('dashboard')}
+                        onClick={closeBoard}
                     >
                         <Logo size={32} />
                         <span className="text-2xl font-semibold text-[#111111] group-hover:text-black transition-colors">
@@ -151,18 +145,27 @@ const DashboardPage: React.FC = () => {
                         </span>
                     </div>
                     {view === 'dashboard' && (
-                        <div className="hidden md:flex gap-4">
+                        <div className="flex gap-4">
                             <button
                                 onClick={openCreateBoardModal}
-                                className="px-4 py-2 bg-[#111111] text-white rounded-lg font-medium hover:bg-black transition-colors flex items-center gap-2"
+                                aria-label="Crear tablero"
+                                className="px-3 md:px-4 py-2 bg-[#111111] text-white rounded-lg font-medium hover:bg-black transition-colors flex items-center gap-2"
                             >
-                                <Plus size={18} /> Crear Tablero
+                                <Plus size={18} /> <span className="hidden md:inline">Crear Tablero</span>
                             </button>
                         </div>
                     )}
                 </div>
 
                 <div className="flex items-center gap-4">
+                    <Link
+                        to="/search"
+                        title="Búsqueda avanzada"
+                        aria-label="Búsqueda avanzada"
+                        className="p-2 hover:bg-[#efe9df] rounded-xl text-[#6b6b6f] hover:text-[#111111] transition-all"
+                    >
+                        <Search size={20} />
+                    </Link>
                     <NotificationPanel />
                     <div className="flex flex-col items-end hidden sm:flex">
                         <span className="text-sm font-semibold text-[#111111]">{user?.name}</span>
@@ -190,7 +193,8 @@ const DashboardPage: React.FC = () => {
             </nav>
 
             <main className="max-w-7xl mx-auto w-full flex-1 min-h-0 px-6 pb-12 relative z-10">
-                <div className="board-fixed-theme h-full">
+                {/* Only the board keeps its colors in dark mode; the dashboard follows the theme */}
+                <div className={`h-full ${view === 'board' ? 'board-fixed-theme' : ''}`}>
                     <AnimatePresence mode="wait">
                         {view === 'dashboard' ? (
                             <motion.div
@@ -202,6 +206,7 @@ const DashboardPage: React.FC = () => {
                             >
                                 <BoardGrid
                                     boards={boards}
+                                    loading={loading}
                                     searchTerm={searchTerm}
                                     onSearchChange={setSearchTerm}
                                     onCreateBoard={openCreateBoardModal}
@@ -213,6 +218,7 @@ const DashboardPage: React.FC = () => {
                                     sensors={sensors}
                                     onDragStart={handleDragStart}
                                     onDragEnd={handleDragEnd}
+                                    onDragCancel={handleDragCancel}
                                     user={user}
                                 />
                             </motion.div>
@@ -224,12 +230,14 @@ const DashboardPage: React.FC = () => {
                                 exit={{ opacity: 0, x: -20 }}
                                 className="flex h-full min-h-0 flex-col"
                             >
+                                {!selectedBoard && <p className="py-20 text-center font-medium text-[#6b6b6f]">Cargando tablero...</p>}
                                 {selectedBoard && (
                                     <div className="flex h-full min-h-0 flex-col">
                                         <BoardHeader
                                             board={selectedBoard}
+                                            isOwner={selectedBoard.ownerId === user?.id}
                                             className="shrink-0"
-                                            onBack={() => setView('dashboard')}
+                                            onBack={closeBoard}
                                             onMembersClick={() => setIsMembersModalOpen(true)}
                                             onSettingsClick={() => openEditBoardModal(selectedBoard)}
                                         />
@@ -242,11 +250,12 @@ const DashboardPage: React.FC = () => {
                                             onDragStart={handleDragStart}
                                             onDragOver={handleDragOver}
                                             onDragEnd={handleDragEnd}
+                                            onDragCancel={handleDragCancel}
                                             onCreateList={handleCreateList}
                                             onDeleteList={handleDeleteList}
                                             onCreateCard={handleCreateCard}
                                             onDeleteCard={handleDeleteCard}
-                                            onEditCard={setEditingCard}
+                                            onEditCard={(card) => setEditingCardId(card.id)}
                                         />
                                     </div>
                                 )}
@@ -272,7 +281,7 @@ const DashboardPage: React.FC = () => {
                             board={selectedBoard}
                             user={user}
                             onClose={() => setIsMembersModalOpen(false)}
-                            onUpdate={() => fetchBoardDetail(selectedBoard.id)}
+                            onUpdate={refreshBoard}
                         />
                     )}
                     {editingCard && selectedBoard && (
@@ -280,8 +289,8 @@ const DashboardPage: React.FC = () => {
                             card={editingCard}
                             board={selectedBoard}
                             user={user}
-                            onClose={() => setEditingCard(null)}
-                            onUpdate={() => fetchBoardDetail(selectedBoard.id)}
+                            onClose={() => setEditingCardId(null)}
+                            onUpdate={refreshBoard}
                         />
                     )}
                 </AnimatePresence>
