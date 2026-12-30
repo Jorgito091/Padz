@@ -1,77 +1,80 @@
 # Padz
 
-Tableros colaborativos al estilo de Trello: listas, tarjetas, etiquetas, subtareas, comentarios y cambios en vivo.
+Collaborative Trello-style boards: lists, cards, labels, subtasks, comments and live updates.
 
-**Para entender el sistema, abre [`MenuInteractivo/index.html`](MenuInteractivo/index.html) en el navegador.** Explica el uso, los flujos, la API, los datos, la operación y los bugs corregidos.
+**To understand the system, open [`MenuInteractivo/index.html`](MenuInteractivo/index.html) in your browser.** It covers usage, internal flows, the API, the data model, operations, fixed bugs and the roadmap. The interactive menus and the documents linked below are in Spanish.
 
-## Qué incluye
+## Features
 
-- Registro y entrada con JWT y sesión que se renueva sola
-- Roles por tablero: dueño, colaborador e invitado (solo lectura y comentarios)
-- Arrastrar y soltar tarjetas y tableros
-- Cambios y notificaciones en vivo con Socket.io
-- Búsqueda por texto, tablero, persona, etiqueta y estado
-- Tema claro y oscuro
+- Sign-up and login with JWT, with sessions that renew themselves
+- Roles per board: owner, member and viewer (read and comment only)
+- Drag and drop for cards and boards
+- Live updates and notifications with Socket.io
+- Search by text, board, assignee, label and status
+- Light and dark themes
 
-## Tecnología
+The user interface is in Spanish.
 
-| Parte | Con qué |
+## Tech stack
+
+| Part | Built with |
 |---|---|
 | `Front/` | React 18, Vite, TypeScript, Tailwind, dnd-kit, Framer Motion |
 | `Back/` | Express 5, TypeScript, Prisma, Zod, Socket.io |
-| Base de datos | PostgreSQL 15 |
-| Revisión automática | GitHub Actions |
+| Database | PostgreSQL 15 |
+| CI | GitHub Actions |
 
-## Con Docker
+## Run with Docker
 
-En el `.env` de la raíz define una clave propia (`openssl rand -hex 48` genera una):
+Set your own secret in the `.env` file at the repository root (`openssl rand -hex 48` generates one):
 
 ```
-JWT_SECRET=una_clave_larga_y_aleatoria
+JWT_SECRET=a_long_random_secret
 ```
 
 ```bash
 docker compose up -d --build
 ```
 
-La aplicación queda en http://localhost y la API en http://localhost:4000.
+The app runs at http://localhost and the API at http://localhost:4000. Migrations are applied on startup.
 
-## Sin Docker
+## Run without Docker
 
-Requiere Node 22 y PostgreSQL 15.
+Requires Node 22 and PostgreSQL 15.
 
 ```bash
-# API, en http://localhost:4000
+# API, at http://localhost:4000
 cd Back
-cp .env.example .env        # ajusta DATABASE_URL
+cp .env.example .env        # adjust DATABASE_URL
 npm ci
 npx prisma migrate deploy
 npm run dev
 ```
 
 ```bash
-# Pantalla, en http://localhost:3000
+# Web app, at http://localhost:3000
 cd Front
 cp .env.example .env
 npm ci
 npm run dev
 ```
 
-## Pruebas
+## Tests
 
 ```bash
 cd Back
 DATABASE_URL=postgresql://... npm test
 ```
 
-Usan una base real y no borran lo que crean: apunta a una base solo para pruebas.
+The tests use a real database and do not delete what they create, so point them at a database used only for testing. They need the migrations applied first.
 
-## Más documentación
+## Documentation
 
-- [API_REFERENCE.md](API_REFERENCE.md): rutas
-- [ARCHITECTURE.md](ARCHITECTURE.md): diseño
-- [DEPLOYMENT.md](DEPLOYMENT.md): publicación
-- [SECURITY.md](SECURITY.md): estado y riesgos
-- [TROUBLESHOOTING.md](TROUBLESHOOTING.md): problemas comunes
-- [CONTRIBUTING.md](CONTRIBUTING.md): cómo contribuir
-- [CHANGELOG.md](CHANGELOG.md): cambios
+- [ROADMAP.md](ROADMAP.md): planned work
+- [API_REFERENCE.md](API_REFERENCE.md): endpoints
+- [ARCHITECTURE.md](ARCHITECTURE.md): design
+- [DEPLOYMENT.md](DEPLOYMENT.md): deployment
+- [SECURITY.md](SECURITY.md): security status and risks
+- [TROUBLESHOOTING.md](TROUBLESHOOTING.md): common problems
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to contribute
+- [CHANGELOG.md](CHANGELOG.md): changes

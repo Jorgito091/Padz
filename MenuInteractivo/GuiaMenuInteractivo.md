@@ -13,6 +13,7 @@ Explican cómo funciona Padz. Para verlos, abre `index.html` en el navegador; no
 | `MenuDatos.html` | Tablas, borrados y migraciones | Desarrollo |
 | `MenuOperacion.html` | Instalar, configurar, probar y publicar | Quien lo mantiene |
 | `MenuBugs.html` | Bugs corregidos y pendientes | Todos |
+| `MenuRoadmap.html` | Mejoras futuras por prioridad. Va a la par de `ROADMAP.md` | Todos |
 
 ## Cómo se usan
 

@@ -14,6 +14,7 @@ El detalle de cada uno está en `MenuInteractivo/MenuBugs.html`.
 - **Requiere** definir `JWT_SECRET`, aplicar migraciones y publicar API y pantalla juntas.
 - Documentación: menús interactivos y README corregido.
 - Repositorio: `.env`, `Back/prisma/dev.db` y `Back/dist` dejan de versionarse. Respalda tu `.env` antes de actualizar.
+- README en inglés y roadmap nuevo, con menú interactivo.
 
 ### Anterior
 - Documentación técnica inicial añadida.

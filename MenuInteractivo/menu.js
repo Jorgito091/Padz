@@ -11,6 +11,7 @@ const MENUS = [
   ['MenuDatos.html', 'Datos'],
   ['MenuOperacion.html', 'Operación'],
   ['MenuBugs.html', 'Bugs corregidos'],
+  ['MenuRoadmap.html', 'Roadmap'],
 ];
 
 const el = (tag, props = {}, ...hijos) => {
