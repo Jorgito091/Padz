@@ -1,6 +1,6 @@
 # SECURITY — Padz
 
-Última revisión: 2026-05-27
+Última revisión: 2026-12-30
 
 Resumen
 -------
@@ -9,6 +9,8 @@ Este documento resume las prácticas de seguridad actuales, riesgos detectados y
 Estado actual
 ------------
 - Autenticación: JWT + refresh tokens rotativos con almacenamiento hashed (`RefreshToken` model).
+- `JWT_SECRET` es obligatorio en producción; la API no arranca sin él.
+- Acceso por tablero revisado en todas las rutas (`boardAccess.ts`, `cardAccess.ts`).
 - Helmet y rate-limiter añadidos en `Back/src/server.ts`.
 - Contraseñas: bcrypt hashing (bcryptjs).
 - CORS: habilitado con `origin: "*"` por defecto (ajustar en producción).

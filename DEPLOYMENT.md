@@ -1,14 +1,14 @@
 # DEPLOYMENT — Padz
 
-Última revisión: 2026-05-27
+Última revisión: 2026-12-30
 
 Despliegue local (development)
 -------------------------------
 Requisitos: Docker, Docker Compose
 
 ```bash
-# Desde la raíz del repo
-docker-compose up -d
+# Desde la raíz del repo, con JWT_SECRET definido en .env
+docker compose up -d --build
 
 # Backend (dev sin contenedor)
 cd Back

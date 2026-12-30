@@ -1,6 +1,6 @@
 # API_REFERENCE — Padz API
 
-Última revisión: 2026-05-27
+Última revisión: 2026-12-30
 
 Prefacio
 -------
@@ -10,11 +10,10 @@ Los endpoints listados reflejan las rutas definidas en `Back/src/routes/` y los 
 
 - **Objetivo**: Padz es una aplicación colaborativa tipo Trello que permite gestionar tableros, listas y tarjetas con notificaciones en tiempo real.
 - **Motivación**: Necesidad de una solución auto‑hosteada, segura y extensible sin depender de SaaS externos.
-- **Estado actual**: 85 % de funcionalidades completadas, CI/CD configurado, Docker‑Compose funcional. Falta implementar despliegue a staging y tests de integración auth↔socket.
 - **Tecnologías clave**: Backend Express 5 + TypeScript + Prisma, Frontend React 18 + Vite + TailwindCSS, PostgreSQL, Socket.io, JWT.
 - **Riesgos principales**: desalineación de ramas `dev`/`main`, exposición accidental de secretos, migraciones de base de datos sin backups.
 
-Base URL (desarrollo): http://localhost:3001/api
+Base URL (desarrollo): http://localhost:4000/api
 
 Autenticación
 -------------
@@ -48,7 +47,15 @@ Endpoints principales
   - Body: `{ name?, avatar? }`
   - Response: `{ user }`
 
-**Boards** (protected — `authenticate` middleware)
+**Boards** (protected)
+
+- GET `/api/boards` — propios y compartidos, en el orden de cada usuario
+- POST `/api/boards` — crear
+- GET `/api/boards/:id` — tablero completo
+- PUT `/api/boards/:id` — actualizar (solo dueño)
+- DELETE `/api/boards/:id` — eliminar (dueño) o salir (miembro)
+- PATCH `/api/boards/:id/star` — poner o quitar estrella
+- PUT `/api/boards/reorder` — `{ boardIds: [{ id, order }] }`, orden personal
 
 **Advanced Search**
 
@@ -64,15 +71,14 @@ Endpoints principales
   - Ejemplo (curl):
 
 ```bash
-curl -G "http://localhost:3001/api/cards/search" \
+curl -G "http://localhost:4000/api/cards/search" \
   --data-urlencode "q=bug" \
   --data-urlencode "labelIds=1111-2222-3333,4444-5555-6666" \
   --data-urlencode "boardId=aaaa-bbbb-cccc" \
   -H "Authorization: Bearer <accessToken>"
 ```
-- DELETE `/api/boards/:id` — eliminar
-- PATCH `/api/boards/:id/star` — toggle star
-- PUT `/api/boards/reorder` — reordenar boards
+
+Solo devuelve tarjetas de tableros a los que pertenece el usuario.
 
 **Lists** (protected)
 
@@ -85,6 +91,7 @@ curl -G "http://localhost:3001/api/cards/search" \
 
 - POST `/api/cards` — crear carta
 - PUT `/api/cards/:id` — actualizar
+- PUT `/api/cards/reorder` — `{ listId, cardIds }`, contenido y orden de una lista (204)
 - DELETE `/api/cards/:id` — eliminar
 - POST `/api/cards/assign` — asignar usuario a carta
 - DELETE `/api/cards/unassign/:cardId/:userId` — desasignar
@@ -115,18 +122,29 @@ curl -G "http://localhost:3001/api/cards/search" \
 - GET `/api/notifications` — listar
 - PUT `/api/notifications/:id/read` — marcar leído
 - DELETE `/api/notifications/:id` — eliminar
+- DELETE `/api/notifications` — eliminar todas las propias
+
+**Checklists** (protected)
+
+- GET `/api/checklists/card/:cardId`
+- POST `/api/checklists` — `{ cardId, title? }`
+- PUT / DELETE `/api/checklists/:id`
+- POST `/api/checklists/items` — `{ checklistId, title }`
+- PUT / DELETE `/api/checklists/items/:id`
 
 Errores frecuentes
 ------------------
 - 400 Bad Request — validación Zod fallida
 - 401 Unauthorized — token faltante/expirado
-- 403 Forbidden — permisos insuficientes (roles aún básicos)
-- 404 Not Found — recurso no existe
+- 403 Forbidden — permisos insuficientes
+- 404 Not Found — recurso no existe o no pertenece al tablero
+- 409 Conflict — ya existe (etiqueta repetida, usuario ya asignado)
+- 429 Too Many Requests — límite de peticiones
 
 Ejemplo: login (curl)
 ---------------------
 ```bash
-curl -X POST http://localhost:3001/api/auth/login \
+curl -X POST http://localhost:4000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"test@example.com","password":"Abc!1234"}'
 ```

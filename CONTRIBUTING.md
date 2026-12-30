@@ -16,7 +16,7 @@ cd ../Front && npm install
 ```
 3. Levantar base (opcional):
 ```bash
-docker-compose up -d
+docker compose up -d db
 ```
 
 Convenciones Git
