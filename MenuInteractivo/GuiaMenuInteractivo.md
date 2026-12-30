@@ -2,7 +2,7 @@
 
 Last updated: December 30, 2026
 
-They explain how Padz works. To view them, open `index.html` in your browser; there is nothing to install. Without an internet connection, only the typeface changes. The menus themselves are in Spanish.
+They explain how Padz works. To view them, open `index.html` in your browser; there is nothing to install. Without an internet connection, only the typeface changes. The menus are in English; the app itself is in Spanish, so they quote its buttons as they appear.
 
 | File | What it explains | Audience |
 |---|---|---|
@@ -18,7 +18,7 @@ They explain how Padz works. To view them, open `index.html` in your browser; th
 ## How to use them
 
 - Each menu is a board: lists are areas and cards are topics.
-- **Filtrar tarjetas** (filter cards) also searches the text inside each card, ignoring accents.
+- **Filter cards** also searches the text inside each card, ignoring accents.
 - Every card has its own address, for example `MenuBugs.html#b-mover`.
 
 ## How to change them

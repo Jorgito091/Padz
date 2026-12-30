@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Datos de Padz | Padz</title>
+<title>Padz data | Padz</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
 <link rel="stylesheet" href="menu.css">
 </head>
@@ -11,129 +11,129 @@
 <script>
 const MENU = {
   color: "#f43f5e",
-  titulo: "Datos de Padz",
-  intro: "PostgreSQL con Prisma. El esquema está en Back/prisma/schema.prisma.",
+  titulo: "Padz data",
+  intro: "PostgreSQL with Prisma. The schema is in Back/prisma/schema.prisma.",
   listas: [
     {
-      nombre: "Personas",
+      nombre: "People",
       tarjetas: [
         {
           id: "user",
           titulo: "User",
-          resumen: "Cuenta de cada persona.",
+          resumen: "Each person's account.",
           detalle: `
-<table><tr><th>Campo</th><th>Qué guarda</th></tr><tr><td><code>email</code></td><td>Único</td></tr><tr><td><code>password</code></td><td>Hash de bcrypt, nunca el texto</td></tr><tr><td><code>name, avatar</code></td><td>Perfil. El avatar es una dirección de imagen</td></tr></table>
+<table><tr><th>Field</th><th>What it stores</th></tr><tr><td><code>email</code></td><td>Unique</td></tr><tr><td><code>password</code></td><td>bcrypt hash, never the text</td></tr><tr><td><code>name, avatar</code></td><td>Profile. The avatar is an image address</td></tr></table>
 `,
         },
         {
           id: "refresh",
           titulo: "RefreshToken",
-          resumen: "Sesiones que se pueden renovar.",
+          resumen: "Sessions that can be renewed.",
           detalle: `
-<table><tr><th>Campo</th><th>Qué guarda</th></tr><tr><td><code>tokenHash</code></td><td>SHA-256 del token</td></tr><tr><td><code>revoked</code></td><td>Verdadero cuando ya se usó o se cerró la sesión</td></tr><tr><td><code>expiresAt</code></td><td>30 días después de crearse</td></tr></table><p>Las filas vencidas no se borran solas. Conviene una limpieza periódica.</p>
+<table><tr><th>Field</th><th>What it stores</th></tr><tr><td><code>tokenHash</code></td><td>SHA-256 of the token</td></tr><tr><td><code>revoked</code></td><td>True once it has been used or the session was closed</td></tr><tr><td><code>expiresAt</code></td><td>30 days after creation</td></tr></table><p>Expired rows are not deleted automatically. A periodic cleanup is advisable.</p>
 `,
         },
         {
           id: "notification",
           titulo: "Notification",
-          resumen: "Avisos personales.",
+          resumen: "Personal notifications.",
           detalle: `
-<table><tr><th>Campo</th><th>Qué guarda</th></tr><tr><td><code>type</code></td><td>Hoy solo <code>CARD_ASSIGNED</code></td></tr><tr><td><code>payload</code></td><td>Tarjeta, tablero y quién asignó</td></tr><tr><td><code>read</code></td><td>Si ya se leyó</td></tr></table>
+<table><tr><th>Field</th><th>What it stores</th></tr><tr><td><code>type</code></td><td>Only <code>CARD_ASSIGNED</code> for now</td></tr><tr><td><code>payload</code></td><td>Card, board and who assigned it</td></tr><tr><td><code>read</code></td><td>Whether it has been read</td></tr></table>
 `,
         },
       ],
     },
     {
-      nombre: "Tableros",
+      nombre: "Boards",
       tarjetas: [
         {
           id: "board",
           titulo: "Board",
-          resumen: "El tablero y su dueño.",
+          resumen: "The board and its owner.",
           detalle: `
-<table><tr><th>Campo</th><th>Qué guarda</th></tr><tr><td><code>ownerId</code></td><td>Dueño. No aparece en BoardMember</td></tr><tr><td><code>bgColor, bgImage</code></td><td>Apariencia. La pantalla solo usa el color</td></tr><tr><td><code>order</code></td><td>Orden antiguo, común a todos. Se usa si la persona no ha ordenado</td></tr></table>
+<table><tr><th>Field</th><th>What it stores</th></tr><tr><td><code>ownerId</code></td><td>Owner. Not listed in BoardMember</td></tr><tr><td><code>bgColor, bgImage</code></td><td>Appearance. The app only uses the color</td></tr><tr><td><code>order</code></td><td>Old order, shared by everyone. Used if the person has not sorted their boards</td></tr></table>
 `,
         },
         {
           id: "member",
           titulo: "BoardMember",
-          resumen: "Quién más entra y con qué rol.",
+          resumen: "Who else has access and with which role.",
           detalle: `
-<table><tr><th>Campo</th><th>Qué guarda</th></tr><tr><td><code>role</code></td><td><code>MEMBER</code> edita, <code>VIEWER</code> solo ve y comenta</td></tr><tr><td><code>userId, boardId</code></td><td>Pareja única</td></tr></table>
+<table><tr><th>Field</th><th>What it stores</th></tr><tr><td><code>role</code></td><td><code>MEMBER</code> edits, <code>VIEWER</code> only reads and comments</td></tr><tr><td><code>userId, boardId</code></td><td>Unique pair</td></tr></table>
 `,
         },
         {
           id: "personal",
-          titulo: "StarredBoard y BoardOrder",
-          resumen: "Lo que es de cada persona.",
+          titulo: "StarredBoard and BoardOrder",
+          resumen: "What belongs to each person.",
           detalle: `
-<p>Las dos tablas unen a una persona con un tablero. Una guarda la estrella y la otra su posición, por eso ordenar no afecta a los demás.</p>
+<p>Both tables link a person to a board. One stores the star and the other the position, which is why sorting does not affect anyone else.</p>
 `,
         },
       ],
     },
     {
-      nombre: "Contenido",
+      nombre: "Content",
       tarjetas: [
         {
           id: "list",
-          titulo: "List y Card",
-          resumen: "Columnas y tarjetas.",
+          titulo: "List and Card",
+          resumen: "Columns and cards.",
           detalle: `
-<table><tr><th>Campo</th><th>Qué guarda</th></tr><tr><td><code>order</code></td><td>Posición de menor a mayor. Puede tener huecos</td></tr><tr><td><code>listId</code></td><td>Lista de la tarjeta. Mover es cambiarlo</td></tr><tr><td><code>dueDate</code></td><td>Vencimiento en UTC</td></tr><tr><td><code>isDone</code></td><td>Terminada</td></tr></table>
+<table><tr><th>Field</th><th>What it stores</th></tr><tr><td><code>order</code></td><td>Position, lowest first. It can have gaps</td></tr><tr><td><code>listId</code></td><td>The card's list. Moving a card changes it</td></tr><tr><td><code>dueDate</code></td><td>Due date in UTC</td></tr><tr><td><code>isDone</code></td><td>Done</td></tr></table>
 `,
         },
         {
           id: "label",
-          titulo: "Label y CardLabel",
-          resumen: "Etiquetas y a qué tarjetas se pusieron.",
+          titulo: "Label and CardLabel",
+          resumen: "Labels and the cards they are on.",
           detalle: `
-<p>La etiqueta pertenece al tablero y su nombre no se repite dentro de él. <code>CardLabel</code> la une con cada tarjeta.</p>
+<p>A label belongs to a board, and its name is unique within it. <code>CardLabel</code> links it to each card.</p>
 `,
         },
         {
           id: "assignee",
           titulo: "CardAssignee",
-          resumen: "Personas asignadas.",
+          resumen: "Assigned people.",
           detalle: `
-<p>Una tarjeta puede tener varias. Se borran cuando la persona sale del tablero.</p>
+<p>A card can have several. They are removed when the person leaves the board.</p>
 `,
         },
         {
           id: "checklist",
-          titulo: "Checklist y ChecklistItem",
-          resumen: "Subtareas.",
+          titulo: "Checklist and ChecklistItem",
+          resumen: "Subtasks.",
           detalle: `
-<p>Una tarjeta tiene varias listas, y cada lista varios elementos con <code>isDone</code> y <code>order</code>.</p>
+<p>A card has several lists, and each list has several items with <code>isDone</code> and <code>order</code>.</p>
 `,
         },
         {
           id: "comment",
           titulo: "Comment",
-          resumen: "Comentarios.",
+          resumen: "Comments.",
           detalle: `
-<p>Unidos a la tarjeta y a su autor.</p>
+<p>Linked to the card and its author.</p>
 `,
         },
       ],
     },
     {
-      nombre: "Cambios al esquema",
+      nombre: "Schema changes",
       tarjetas: [
         {
           id: "cascada",
-          titulo: "Qué se borra con qué",
-          resumen: "El borrado baja en cascada.",
+          titulo: "What gets deleted with what",
+          resumen: "Deletions cascade.",
           detalle: `
-<ul><li>Un tablero borra listas, etiquetas, miembros, estrellas y posiciones.</li><li>Una lista borra sus tarjetas.</li><li>Una tarjeta borra comentarios, subtareas, asignaciones y etiquetas puestas.</li><li>Una persona que es dueña de tableros <b>no</b> se puede borrar hasta eliminarlos.</li></ul>
+<ul><li>A board deletes its lists, labels, members, stars and positions.</li><li>A list deletes its cards.</li><li>A card deletes its comments, subtasks, assignments and label links.</li><li>A person who owns boards <b>cannot</b> be deleted until those boards are.</li></ul>
 `,
         },
         {
           id: "migraciones",
-          titulo: "Migraciones",
-          resumen: "Nunca cambiar el esquema sin una.",
+          titulo: "Migrations",
+          resumen: "Never change the schema without one.",
           detalle: `
-<ol><li>Edita <code>schema.prisma</code>.</li><li>Ejecuta <code>npx prisma migrate dev --name descripcion</code>.</li><li>Sube la carpeta creada en <code>prisma/migrations</code>.</li></ol><p>Con <code>db push</code> la tabla aparece en tu máquina, pero no en las demás. Así se perdió <code>RefreshToken</code>.</p><h3>Agregadas en esta revisión</h3><ul><li><code>20261230120000_add_refresh_tokens</code></li><li><code>20261230121000_add_board_order_per_user</code></li></ul>
+<ol><li>Edit <code>schema.prisma</code>.</li><li>Run <code>npx prisma migrate dev --name description</code>.</li><li>Commit the folder created in <code>prisma/migrations</code>.</li></ol><p>With <code>db push</code> the table appears on your machine but nowhere else. That is how <code>RefreshToken</code> got lost.</p><h3>Added in this review</h3><ul><li><code>20261230120000_add_refresh_tokens</code></li><li><code>20261230121000_add_board_order_per_user</code></li></ul>
 `,
         },
       ],

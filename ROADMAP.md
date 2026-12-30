@@ -2,7 +2,7 @@
 
 Last reviewed: December 30, 2026
 
-Phases are in priority order and have no dates, because Padz is not in active use. If work resumes, start with phase 1. The roadmap is also available as an interactive menu, in Spanish, at `MenuInteractivo/MenuRoadmap.html`.
+Phases are in priority order and have no dates, because Padz is not in active use. If work resumes, start with phase 1. The roadmap is also available as an interactive menu at `MenuInteractivo/MenuRoadmap.html`.
 
 **Size:** small is a contained change, medium touches the API and the interface, and large needs a decision before starting.
 

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roadmap de Padz | Padz</title>
+<title>Padz roadmap | Padz</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
 <link rel="stylesheet" href="menu.css">
 </head>
@@ -11,44 +11,163 @@
 <script>
 const MENU = {
   color: "#d946ef",
-  titulo: "Roadmap de Padz",
-  intro: "Mejoras futuras en orden de prioridad, sin fechas. Abre una para ver por qué hace falta y cuándo se da por terminada.",
+  titulo: "Padz roadmap",
+  intro: "Future improvements in priority order, without dates. Open one to see why it is needed and when it counts as done.",
   listas: [
     {
-      nombre: "Fase 1: Seguridad y limpieza",
+      nombre: "Phase 1: Security and cleanup",
       tarjetas: [
-        { id: "deps", titulo: "Actualizar dependencias", resumen: "npm audit reporta fallas altas y críticas en las dos partes.", detalle: "<p>Prioridad: <b>alta</b>. Tamaño: <b>chico</b>.</p><h3>Por qué</h3><p>Al 30 de diciembre de 2026 hay avisos críticos o altos en paquetes que Padz usa directamente o a través de otros: axios, vite, react-router y Socket.io, entre ellos.</p><h3>Listo cuando</h3><p>npm audit no muestra avisos altos ni críticos, y pasan las pruebas y la compilación. Después, CI falla si aparece uno nuevo: hoy lo ignora con <code>|| true</code>.</p>" },
-        { id: "cors", titulo: "Limitar los orígenes permitidos", resumen: "La API y Socket.io aceptan cualquier sitio.", detalle: "<p>Prioridad: <b>alta</b>. Tamaño: <b>chico</b>.</p><h3>Por qué</h3><p>Cualquier página web puede llamar a la API.</p><h3>Listo cuando</h3><p>Una variable <code>CORS_ORIGIN</code> define los dominios permitidos en <code>Back/src/server.ts</code>, y otro origen se rechaza.</p>" },
-        { id: "tokens", titulo: "Borrar sesiones vencidas", resumen: "La tabla RefreshToken solo crece.", detalle: "<p>Prioridad: <b>media</b>. Tamaño: <b>chico</b>.</p><h3>Por qué</h3><p>Cada renovación agrega una fila y ninguna se borra.</p><h3>Listo cuando</h3><p>Una tarea diaria borra las vencidas.</p>" },
-        { id: "limpieza", titulo: "Quitar código sin uso", resumen: "Componentes, scripts y paquetes que nadie llama.", detalle: "<p>Prioridad: <b>baja</b>. Tamaño: <b>chico</b>.</p><h3>Por qué</h3><p><code>ConfigMenu</code>, <code>ThemeToggle</code> y <code>LoadingButton</code> no se usan. En <code>Back</code> sobran <code>@hono/node-server</code> y scripts sueltos como <code>test_api.js</code>, que apunta a un puerto viejo.</p><h3>Listo cuando</h3><p>No quedan esos archivos ni paquetes y todo compila.</p>" },
+        {
+          id: "deps",
+          titulo: "Update dependencies",
+          resumen: "npm audit reports high and critical issues in both parts.",
+          detalle: `
+<p>Priority: <b>high</b>. Size: <b>small</b>.</p><h3>Why</h3><p>As of December 30, 2026, there are critical or high advisories in packages Padz uses directly or through others, including axios, vite, react-router and Socket.io.</p><h3>Done when</h3><p><code>npm audit</code> shows no high or critical advisories, and the tests and builds pass. After that, CI fails if a new one appears; today it ignores them with <code>|| true</code>.</p>
+`,
+        },
+        {
+          id: "cors",
+          titulo: "Restrict allowed origins",
+          resumen: "The API and Socket.io accept any site.",
+          detalle: `
+<p>Priority: <b>high</b>. Size: <b>small</b>.</p><h3>Why</h3><p>Any website can call the API.</p><h3>Done when</h3><p>A <code>CORS_ORIGIN</code> variable sets the allowed domains in <code>Back/src/server.ts</code>, and any other origin is rejected.</p>
+`,
+        },
+        {
+          id: "tokens",
+          titulo: "Delete expired sessions",
+          resumen: "The RefreshToken table only grows.",
+          detalle: `
+<p>Priority: <b>medium</b>. Size: <b>small</b>.</p><h3>Why</h3><p>Each renewal adds a row to <code>RefreshToken</code>, and none are ever deleted.</p><h3>Done when</h3><p>A daily job deletes the expired ones.</p>
+`,
+        },
+        {
+          id: "limpieza",
+          titulo: "Remove unused code",
+          resumen: "Components, scripts and packages nobody uses.",
+          detalle: `
+<p>Priority: <b>low</b>. Size: <b>small</b>.</p><h3>Why</h3><p><code>ConfigMenu</code>, <code>ThemeToggle</code> and <code>LoadingButton</code> are not used. In <code>Back</code>, <code>@hono/node-server</code> is unnecessary, and so are loose scripts such as <code>test_api.js</code>, which points to an old port.</p><h3>Done when</h3><p>Those files and packages are gone and everything builds.</p>
+`,
+        },
       ],
     },
     {
-      nombre: "Fase 2: Confianza",
+      nombre: "Phase 2: Confidence",
       tarjetas: [
-        { id: "e2e", titulo: "Pruebas de pantalla en el repositorio", resumen: "Hoy solo la API tiene pruebas automáticas.", detalle: "<p>Prioridad: <b>alta</b>. Tamaño: <b>mediano</b>.</p><h3>Por qué</h3><p>Los bugs más graves (mover tarjetas, sesión, modo oscuro) estaban en la pantalla.</p><h3>Listo cuando</h3><p>CI prueba con Playwright: entrar, mover una tarjeta entre listas, ver el cambio en otro navegador, rol de invitado y modo oscuro.</p>" },
-        { id: "contrasena", titulo: "Recuperar contraseña", resumen: "El enlace existe, pero no hace nada.", detalle: "<p>Prioridad: <b>alta</b>. Tamaño: <b>mediano</b>.</p><h3>Por qué</h3><p>Quien olvida su contraseña pierde la cuenta. Hay que elegir un servicio de correo.</p><h3>Listo cuando</h3><p>Llega un correo con un enlace de un solo uso que vence en una hora. Cambiar la contraseña cierra las demás sesiones.</p>" },
-        { id: "lint", titulo: "Revisión de estilo del código", resumen: "CI llama a lint, pero no está configurado.", detalle: "<p>Prioridad: <b>media</b>. Tamaño: <b>chico</b>.</p><h3>Por qué</h3><p>Hay variables y archivos sin uso que nadie detecta.</p><h3>Listo cuando</h3><p><code>npm run lint</code> existe en las dos partes y corre en CI.</p>" },
-        { id: "registros", titulo: "Registros y errores", resumen: "Solo hay mensajes en consola.", detalle: "<p>Prioridad: <b>media</b>. Tamaño: <b>mediano</b>.</p><h3>Por qué</h3><p>Si algo falla en producción, no queda dónde buscar.</p><h3>Listo cuando</h3><p>Registros en JSON con un ID por petición, sin contraseñas ni tokens, y avisos de errores.</p>" },
+        {
+          id: "e2e",
+          titulo: "Browser tests in the repository",
+          resumen: "Only the API has automated tests today.",
+          detalle: `
+<p>Priority: <b>high</b>. Size: <b>medium</b>.</p><h3>Why</h3><p>The most serious bugs (moving cards, sessions, dark mode) were in the frontend, which has no automated tests.</p><h3>Done when</h3><p>CI uses Playwright to test login, moving a card between lists, seeing the change in another browser, the viewer role and dark mode.</p>
+`,
+        },
+        {
+          id: "contrasena",
+          titulo: "Password recovery",
+          resumen: "The link exists but does nothing.",
+          detalle: `
+<p>Priority: <b>high</b>. Size: <b>medium</b>.</p><h3>Why</h3><p>The link exists but does nothing, so anyone who forgets their password loses the account. An email service has to be chosen.</p><h3>Done when</h3><p>The user receives an email with a single-use link that expires in one hour. Changing the password closes all other sessions.</p>
+`,
+        },
+        {
+          id: "lint",
+          titulo: "Linting",
+          resumen: "CI calls lint, but it is not set up.",
+          detalle: `
+<p>Priority: <b>medium</b>. Size: <b>small</b>.</p><h3>Why</h3><p>CI calls lint, but it is not set up. There are unused variables and files that nothing detects.</p><h3>Done when</h3><p><code>npm run lint</code> exists in both parts and runs in CI.</p>
+`,
+        },
+        {
+          id: "registros",
+          titulo: "Logging and error tracking",
+          resumen: "There are only console messages.",
+          detalle: `
+<p>Priority: <b>medium</b>. Size: <b>medium</b>.</p><h3>Why</h3><p>There are only console messages. If something fails in production, there is nowhere to look.</p><h3>Done when</h3><p>Logs are JSON with an ID per request, without passwords or tokens, and errors trigger alerts.</p>
+`,
+        },
       ],
     },
     {
-      nombre: "Fase 3: Uso diario",
+      nombre: "Phase 3: Daily use",
       tarjetas: [
-        { id: "vivo", titulo: "Comentarios y subtareas en vivo", resumen: "No cambian si la tarjeta ya está abierta.", detalle: "<p>Prioridad: <b>alta</b>. Tamaño: <b>chico</b>.</p><h3>Por qué</h3><p>El tablero sí se actualiza en vivo, pero el detalle no.</p><h3>Listo cuando</h3><p>Dos personas con la misma tarjeta abierta ven los comentarios y subtareas de la otra sin recargar.</p>" },
-        { id: "listas", titulo: "Renombrar y mover listas", resumen: "La API ya lo permite; falta la pantalla.", detalle: "<p>Prioridad: <b>alta</b>. Tamaño: <b>mediano</b>.</p><h3>Por qué</h3><p>Hoy hay que borrar una lista para corregir su nombre.</p><h3>Listo cuando</h3><p>El título se edita con un clic y las listas se arrastran.</p>" },
-        { id: "avisos", titulo: "Más notificaciones", resumen: "Hoy solo avisa al asignar una tarjeta.", detalle: "<p>Prioridad: <b>media</b>. Tamaño: <b>mediano</b>.</p><h3>Por qué</h3><p>Los comentarios, las invitaciones y los vencimientos pasan sin aviso.</p><h3>Listo cuando</h3><p>Hay avisos para comentarios en tus tarjetas, invitaciones a un tablero y vencimientos próximos. Al pulsarlos se abre la tarjeta.</p>" },
-        { id: "archivar", titulo: "Archivar en lugar de borrar", resumen: "Borrar una lista elimina todo su contenido.", detalle: "<p>Prioridad: <b>media</b>. Tamaño: <b>mediano</b>.</p><h3>Por qué</h3><p>No hay forma de recuperar algo borrado por error.</p><h3>Listo cuando</h3><p>Listas y tarjetas se archivan y se pueden restaurar.</p>" },
-        { id: "movil", titulo: "Uso en teléfono y con teclado", resumen: "Varias acciones solo aparecen con el cursor.", detalle: "<p>Prioridad: <b>media</b>. Tamaño: <b>mediano</b>.</p><h3>Por qué</h3><p>Los botones de editar y borrar están ocultos hasta pasar el ratón, algo que no existe en un teléfono.</p><h3>Listo cuando</h3><p>Todas las acciones se pueden usar al tacto y con teclado.</p>" },
+        {
+          id: "vivo",
+          titulo: "Live comments and subtasks",
+          resumen: "They do not change if the card is already open.",
+          detalle: `
+<p>Priority: <b>high</b>. Size: <b>small</b>.</p><h3>Why</h3><p>The board updates live, but an open card does not.</p><h3>Done when</h3><p>Two people with the same card open see each other's comments and subtasks without reloading.</p>
+`,
+        },
+        {
+          id: "listas",
+          titulo: "Rename and move lists",
+          resumen: "The API already allows it; the interface is missing.",
+          detalle: `
+<p>Priority: <b>high</b>. Size: <b>medium</b>.</p><h3>Why</h3><p>The API already allows it; the interface is missing. Today, fixing a list's name means deleting the list.</p><h3>Done when</h3><p>The title can be edited with a click and lists can be dragged.</p>
+`,
+        },
+        {
+          id: "avisos",
+          titulo: "More notifications",
+          resumen: "Only card assignments send one today.",
+          detalle: `
+<p>Priority: <b>medium</b>. Size: <b>medium</b>.</p><h3>Why</h3><p>Only card assignments send one. Comments, invitations and due dates go unnoticed.</p><h3>Done when</h3><p>There are notifications for comments on your cards, board invitations and upcoming due dates. Clicking one opens the card.</p>
+`,
+        },
+        {
+          id: "archivar",
+          titulo: "Archive instead of delete",
+          resumen: "Deleting a list removes everything in it.",
+          detalle: `
+<p>Priority: <b>medium</b>. Size: <b>medium</b>.</p><h3>Why</h3><p>Deleting a list removes everything in it, and there is no way to recover it.</p><h3>Done when</h3><p>Lists and cards are archived and can be restored.</p>
+`,
+        },
+        {
+          id: "movil",
+          titulo: "Phone and keyboard use",
+          resumen: "Several actions only appear on hover.",
+          detalle: `
+<p>Priority: <b>medium</b>. Size: <b>medium</b>.</p><h3>Why</h3><p>The edit and delete buttons stay hidden until the mouse passes over them, which does not happen on a phone.</p><h3>Done when</h3><p>Every action works by touch and by keyboard.</p>
+`,
+        },
       ],
     },
     {
-      nombre: "Fase 4: Crecer",
+      nombre: "Phase 4: Growth",
       tarjetas: [
-        { id: "adjuntos", titulo: "Archivos en tarjetas", resumen: "También permitiría subir la foto de perfil.", detalle: "<p>Prioridad: <b>media</b>. Tamaño: <b>grande</b>.</p><h3>Por qué</h3><p>Hoy la foto es una dirección web. Hay que decidir dónde guardar los archivos y su tamaño máximo.</p><h3>Listo cuando</h3><p>Se suben, se ven y se borran archivos, con los permisos del tablero.</p>" },
-        { id: "historial", titulo: "Historial de actividad", resumen: "Quién cambió qué y cuándo.", detalle: "<p>Prioridad: <b>media</b>. Tamaño: <b>mediano</b>.</p><h3>Por qué</h3><p>En un tablero compartido no se sabe quién movió o borró algo.</p><h3>Listo cuando</h3><p>Cada tarjeta muestra sus cambios.</p>" },
-        { id: "plantillas", titulo: "Plantillas y copias", resumen: "Duplicar un tablero o una tarjeta.", detalle: "<p>Prioridad: <b>baja</b>. Tamaño: <b>mediano</b>.</p><h3>Por qué</h3><p>Los proyectos parecidos se arman a mano cada vez.</p><h3>Listo cuando</h3><p>Se puede copiar un tablero sin sus miembros.</p>" },
-        { id: "escala", titulo: "Varios servidores a la vez", resumen: "Los avisos en vivo funcionan con un solo servidor.", detalle: "<p>Prioridad: <b>baja</b>. Tamaño: <b>mediano</b>.</p><h3>Por qué</h3><p>Socket.io guarda las salas en memoria. Con dos servidores, algunos usuarios no recibirían avisos.</p><h3>Listo cuando</h3><p>Los avisos llegan entre servidores mediante Redis.</p>" },
+        {
+          id: "adjuntos",
+          titulo: "Card attachments",
+          resumen: "It would also allow uploading a profile picture.",
+          detalle: `
+<p>Priority: <b>medium</b>. Size: <b>large</b>.</p><h3>Why</h3><p>It would also allow uploading a profile picture, which today is a web address. Where to store files and their maximum size must be decided.</p><h3>Done when</h3><p>Files can be uploaded, viewed and deleted, following the board's permissions.</p>
+`,
+        },
+        {
+          id: "historial",
+          titulo: "Activity history",
+          resumen: "Who changed what, and when.",
+          detalle: `
+<p>Priority: <b>medium</b>. Size: <b>medium</b>.</p><h3>Why</h3><p>On a shared board, nobody can tell who moved or deleted something.</p><h3>Done when</h3><p>Each card shows its changes.</p>
+`,
+        },
+        {
+          id: "plantillas",
+          titulo: "Templates and copies",
+          resumen: "Duplicate a board or a card.",
+          detalle: `
+<p>Priority: <b>low</b>. Size: <b>medium</b>.</p><h3>Why</h3><p>Similar projects are set up by hand every time.</p><h3>Done when</h3><p>A board can be copied without its members.</p>
+`,
+        },
+        {
+          id: "escala",
+          titulo: "Several servers at once",
+          resumen: "Live updates work with a single server.",
+          detalle: `
+<p>Priority: <b>low</b>. Size: <b>medium</b>.</p><h3>Why</h3><p>Socket.io keeps its rooms in memory. With two servers, some users would not receive live updates.</p><h3>Done when</h3><p>Updates travel between servers through Redis.</p>
+`,
+        },
       ],
     },
   ],

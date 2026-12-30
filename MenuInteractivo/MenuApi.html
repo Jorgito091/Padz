@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API de Padz | Padz</title>
+<title>Padz API | Padz</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
 <link rel="stylesheet" href="menu.css">
 </head>
@@ -11,137 +11,137 @@
 <script>
 const MENU = {
   color: "#6366f1",
-  titulo: "API de Padz",
-  intro: "Todas las rutas empiezan con /api. En desarrollo: http://localhost:4000/api",
+  titulo: "Padz API",
+  intro: "Every route starts with /api. In development: http://localhost:4000/api",
   listas: [
     {
-      nombre: "Reglas generales",
+      nombre: "General rules",
       tarjetas: [
         {
           id: "auth-header",
-          titulo: "Autenticación",
-          resumen: "Qué enviar en cada petición.",
+          titulo: "Authentication",
+          resumen: "What to send with each request.",
           detalle: `
-<p>Todas las rutas, salvo registro, entrada, renovación y salida, necesitan:</p><pre><code>Authorization: Bearer &lt;accessToken&gt;</code></pre>
+<p>Every route except sign-up, login, refresh and logout needs:</p><pre><code>Authorization: Bearer &lt;accessToken&gt;</code></pre>
 `,
         },
         {
           id: "errores",
-          titulo: "Errores",
-          resumen: "Un solo formato: { error }.",
+          titulo: "Errors",
+          resumen: "A single format: { error }.",
           detalle: `
-<table><tr><th>Código</th><th>Significa</th></tr><tr><td>400</td><td>Datos inválidos. Incluye <code>details</code> con el campo.</td></tr><tr><td>401</td><td>Falta el token o ya venció.</td></tr><tr><td>403</td><td>No tienes permiso.</td></tr><tr><td>404</td><td>No existe, o no está en ese tablero.</td></tr><tr><td>409</td><td>Ya existe: etiqueta repetida o persona ya asignada.</td></tr><tr><td>429</td><td>Demasiadas peticiones.</td></tr><tr><td>500</td><td>Error del servidor. El detalle solo queda en su registro.</td></tr></table>
+<table><tr><th>Code</th><th>Meaning</th></tr><tr><td>400</td><td>Invalid data. Includes <code>details</code> with the field.</td></tr><tr><td>401</td><td>The token is missing or expired.</td></tr><tr><td>403</td><td>You do not have permission.</td></tr><tr><td>404</td><td>It does not exist, or is not on that board.</td></tr><tr><td>409</td><td>Already exists: duplicate label or person already assigned.</td></tr><tr><td>429</td><td>Too many requests.</td></tr><tr><td>500</td><td>Server error. The detail stays in the server log.</td></tr></table>
 `,
         },
         {
           id: "limites",
-          titulo: "Límites",
-          resumen: "Por dirección IP, cada 15 minutos.",
+          titulo: "Limits",
+          resumen: "Per IP address, every 15 minutes.",
           detalle: `
-<ul><li>General: 2000 peticiones (<code>RATE_LIMIT_MAX</code>).</li><li>Entrada y registro: 30 intentos fallidos (<code>AUTH_RATE_LIMIT_MAX</code>).</li></ul>
+<ul><li>General: 2000 requests (<code>RATE_LIMIT_MAX</code>).</li><li>Login and sign-up: 30 failed attempts (<code>AUTH_RATE_LIMIT_MAX</code>).</li></ul>
 `,
         },
         {
           id: "sockets",
-          titulo: "Eventos del socket",
-          resumen: "Socket.io, con el mismo token.",
+          titulo: "Socket events",
+          resumen: "Socket.io, with the same token.",
           detalle: `
-<table><tr><th>Evento</th><th>Sentido</th><th>Uso</th></tr><tr><td><code>join-board</code></td><td>Cliente a servidor</td><td>Entrar a la sala. Se revisa el acceso.</td></tr><tr><td><code>leave-board</code></td><td>Cliente a servidor</td><td>Salir de la sala.</td></tr><tr><td><code>board-updated</code></td><td>Servidor a cliente</td><td>Volver a pedir el tablero.</td></tr><tr><td><code>notification</code></td><td>Servidor a cliente</td><td>Aviso personal.</td></tr></table><p>El token se envía en <code>auth.token</code> al conectar.</p>
+<table><tr><th>Event</th><th>Direction</th><th>Use</th></tr><tr><td><code>join-board</code></td><td>Client to server</td><td>Join the room. Access is checked.</td></tr><tr><td><code>leave-board</code></td><td>Client to server</td><td>Leave the room.</td></tr><tr><td><code>board-updated</code></td><td>Server to client</td><td>Request the board again.</td></tr><tr><td><code>notification</code></td><td>Server to client</td><td>Personal notification.</td></tr></table><p>The token is sent in <code>auth.token</code> when connecting.</p>
 `,
         },
       ],
     },
     {
-      nombre: "Cuenta y avisos",
+      nombre: "Account and notifications",
       tarjetas: [
         {
           id: "api-auth",
           titulo: "/auth",
-          resumen: "Registro, entrada, renovación, salida y perfil.",
+          resumen: "Sign-up, login, refresh, logout and profile.",
           detalle: `
-<table><tr><th>Ruta</th><th>Quién</th><th>Datos y respuesta</th></tr><tr><td><code>POST /auth/register</code></td><td>Cualquiera</td><td><code>email, password, name</code>. 201 con <code>user, accessToken, refreshToken</code></td></tr><tr><td><code>POST /auth/login</code></td><td>Cualquiera</td><td><code>email, password</code>. Misma respuesta</td></tr><tr><td><code>POST /auth/refresh</code></td><td>Con token de renovación</td><td><code>refreshToken</code>. Devuelve un par nuevo</td></tr><tr><td><code>POST /auth/logout</code></td><td>Cualquiera</td><td><code>refreshToken</code>. 204</td></tr><tr><td><code>PUT /auth/profile</code></td><td>Con sesión</td><td><code>name, avatar</code>. Un avatar vacío lo quita</td></tr></table>
+<table><tr><th>Route</th><th>Who</th><th>Data and response</th></tr><tr><td><code>POST /auth/register</code></td><td>Anyone</td><td><code>email, password, name</code>. 201 with <code>user, accessToken, refreshToken</code></td></tr><tr><td><code>POST /auth/login</code></td><td>Anyone</td><td><code>email, password</code>. Same response</td></tr><tr><td><code>POST /auth/refresh</code></td><td>With a refresh token</td><td><code>refreshToken</code>. Returns a new pair</td></tr><tr><td><code>POST /auth/logout</code></td><td>Anyone</td><td><code>refreshToken</code>. 204</td></tr><tr><td><code>PUT /auth/profile</code></td><td>Logged-in user</td><td><code>name, avatar</code>. An empty avatar removes it</td></tr></table>
 `,
         },
         {
           id: "api-notif",
           titulo: "/notifications",
-          resumen: "Solo las propias.",
+          resumen: "Only your own.",
           detalle: `
-<table><tr><th>Ruta</th><th>Quién</th><th>Datos y respuesta</th></tr><tr><td><code>GET /notifications</code></td><td>Con sesión</td><td>Las 50 más recientes</td></tr><tr><td><code>PUT /notifications/:id/read</code></td><td>Destinatario</td><td>La marca como leída</td></tr><tr><td><code>DELETE /notifications/:id</code></td><td>Destinatario</td><td>204</td></tr><tr><td><code>DELETE /notifications</code></td><td>Con sesión</td><td>Borra todas las propias. 204</td></tr></table>
+<table><tr><th>Route</th><th>Who</th><th>Data and response</th></tr><tr><td><code>GET /notifications</code></td><td>Logged-in user</td><td>The 50 most recent</td></tr><tr><td><code>PUT /notifications/:id/read</code></td><td>Recipient</td><td>Marks it as read</td></tr><tr><td><code>DELETE /notifications/:id</code></td><td>Recipient</td><td>204</td></tr><tr><td><code>DELETE /notifications</code></td><td>Logged-in user</td><td>Deletes all of your own. 204</td></tr></table>
 `,
         },
       ],
     },
     {
-      nombre: "Tableros y listas",
+      nombre: "Boards and lists",
       tarjetas: [
         {
           id: "api-boards",
           titulo: "/boards",
-          resumen: "Tableros, estrella y orden.",
+          resumen: "Boards, star and order.",
           detalle: `
-<table><tr><th>Ruta</th><th>Quién</th><th>Datos y respuesta</th></tr><tr><td><code>GET /boards</code></td><td>Con sesión</td><td>Propios y compartidos, en el orden de cada persona</td></tr><tr><td><code>POST /boards</code></td><td>Con sesión</td><td><code>title, description, bgColor, bgImage</code></td></tr><tr><td><code>GET /boards/:id</code></td><td>Miembro</td><td>Tablero completo</td></tr><tr><td><code>PUT /boards/:id</code></td><td>Dueño</td><td>Los mismos campos, todos opcionales</td></tr><tr><td><code>DELETE /boards/:id</code></td><td>Miembro</td><td>El dueño lo elimina; los demás salen de él</td></tr><tr><td><code>PATCH /boards/:id/star</code></td><td>Miembro</td><td>Pone o quita la estrella</td></tr><tr><td><code>PUT /boards/reorder</code></td><td>Miembro</td><td><code>boardIds: [{ id, order }]</code></td></tr></table>
+<table><tr><th>Route</th><th>Who</th><th>Data and response</th></tr><tr><td><code>GET /boards</code></td><td>Logged-in user</td><td>Owned and shared, in each person's order</td></tr><tr><td><code>POST /boards</code></td><td>Logged-in user</td><td><code>title, description, bgColor, bgImage</code></td></tr><tr><td><code>GET /boards/:id</code></td><td>Anyone on the board</td><td>Full board</td></tr><tr><td><code>PUT /boards/:id</code></td><td>Owner</td><td>The same fields, all optional</td></tr><tr><td><code>DELETE /boards/:id</code></td><td>Anyone on the board</td><td>The owner deletes it; everyone else leaves it</td></tr><tr><td><code>PATCH /boards/:id/star</code></td><td>Anyone on the board</td><td>Adds or removes the star</td></tr><tr><td><code>PUT /boards/reorder</code></td><td>Anyone on the board</td><td><code>boardIds: [{ id, order }]</code></td></tr></table>
 `,
         },
         {
           id: "api-lists",
           titulo: "/lists",
-          resumen: "Columnas del tablero.",
+          resumen: "Board columns.",
           detalle: `
-<table><tr><th>Ruta</th><th>Quién</th><th>Datos y respuesta</th></tr><tr><td><code>GET /lists?boardId=</code></td><td>Miembro</td><td>Listas con tarjetas</td></tr><tr><td><code>POST /lists</code></td><td>Edición</td><td><code>title, boardId, order</code>. Sin <code>order</code> va al final</td></tr><tr><td><code>PUT /lists/:id</code></td><td>Edición</td><td><code>title, order</code></td></tr><tr><td><code>DELETE /lists/:id</code></td><td>Edición</td><td>Borra también sus tarjetas. 204</td></tr></table>
+<table><tr><th>Route</th><th>Who</th><th>Data and response</th></tr><tr><td><code>GET /lists?boardId=</code></td><td>Anyone on the board</td><td>Lists with cards</td></tr><tr><td><code>POST /lists</code></td><td>Owner or member</td><td><code>title, boardId, order</code>. Without <code>order</code> it goes last</td></tr><tr><td><code>PUT /lists/:id</code></td><td>Owner or member</td><td><code>title, order</code></td></tr><tr><td><code>DELETE /lists/:id</code></td><td>Owner or member</td><td>Also deletes its cards. 204</td></tr></table>
 `,
         },
         {
           id: "api-members",
           titulo: "/members",
-          resumen: "Invitaciones y roles.",
+          resumen: "Invitations and roles.",
           detalle: `
-<table><tr><th>Ruta</th><th>Quién</th><th>Datos y respuesta</th></tr><tr><td><code>GET /members/:boardId</code></td><td>Miembro</td><td>No incluye al dueño</td></tr><tr><td><code>POST /members</code></td><td>Dueño</td><td><code>boardId, email, role</code></td></tr><tr><td><code>PATCH /members/role</code></td><td>Dueño</td><td><code>role</code>: MEMBER o VIEWER</td></tr><tr><td><code>DELETE /members/:boardId/:userId</code></td><td>Dueño o uno mismo</td><td>También borra sus asignaciones</td></tr></table>
+<table><tr><th>Route</th><th>Who</th><th>Data and response</th></tr><tr><td><code>GET /members/:boardId</code></td><td>Anyone on the board</td><td>Does not include the owner</td></tr><tr><td><code>POST /members</code></td><td>Owner</td><td><code>boardId, email, role</code></td></tr><tr><td><code>PATCH /members/role</code></td><td>Owner</td><td><code>boardId, userId, role</code>. The role is MEMBER or VIEWER</td></tr><tr><td><code>DELETE /members/:boardId/:userId</code></td><td>Owner or yourself</td><td>Also removes their assignments</td></tr></table>
 `,
         },
       ],
     },
     {
-      nombre: "Tarjetas",
+      nombre: "Cards",
       tarjetas: [
         {
           id: "api-cards",
           titulo: "/cards",
-          resumen: "Tarjetas, orden y asignaciones.",
+          resumen: "Cards, order and assignments.",
           detalle: `
-<table><tr><th>Ruta</th><th>Quién</th><th>Datos y respuesta</th></tr><tr><td><code>POST /cards</code></td><td>Edición</td><td><code>title, listId</code> y opcionales. Sin <code>order</code> va al final</td></tr><tr><td><code>PUT /cards/:id</code></td><td>Edición</td><td>Solo cambia los campos enviados</td></tr><tr><td><code>PUT /cards/reorder</code></td><td>Edición</td><td><code>listId, cardIds</code> en orden. 204</td></tr><tr><td><code>DELETE /cards/:id</code></td><td>Edición</td><td>204</td></tr><tr><td><code>POST /cards/assign</code></td><td>Edición</td><td><code>cardId, userId</code>. La persona debe ser del tablero</td></tr><tr><td><code>DELETE /cards/unassign/:cardId/:userId</code></td><td>Edición</td><td>204</td></tr></table>
+<table><tr><th>Route</th><th>Who</th><th>Data and response</th></tr><tr><td><code>POST /cards</code></td><td>Owner or member</td><td><code>title, listId</code> and optional fields. Without <code>order</code> it goes last</td></tr><tr><td><code>PUT /cards/:id</code></td><td>Owner or member</td><td>Only changes the fields you send</td></tr><tr><td><code>PUT /cards/reorder</code></td><td>Owner or member</td><td><code>listId, cardIds</code> in order. 204</td></tr><tr><td><code>DELETE /cards/:id</code></td><td>Owner or member</td><td>204</td></tr><tr><td><code>POST /cards/assign</code></td><td>Owner or member</td><td><code>cardId, userId</code>. The person must be on the board</td></tr><tr><td><code>DELETE /cards/unassign/:cardId/:userId</code></td><td>Owner or member</td><td>204</td></tr></table>
 `,
         },
         {
           id: "api-search",
           titulo: "/cards/search",
-          resumen: "Búsqueda en tus tableros.",
+          resumen: "Search across your boards.",
           detalle: `
-<table><tr><th>Ruta</th><th>Quién</th><th>Datos y respuesta</th></tr><tr><td><code>GET /cards/search</code></td><td>Con sesión</td><td>Devuelve <code>data</code> y <code>meta: { total, page, limit }</code></td></tr></table><table><tr><th>Filtro</th><th>Valor</th></tr><tr><td><code>q</code></td><td>Texto en título o descripción</td></tr><tr><td><code>boardId</code></td><td>Un tablero</td></tr><tr><td><code>labelIds</code></td><td>IDs separados por coma; basta con que coincida uno</td></tr><tr><td><code>assignedTo</code></td><td>ID de la persona</td></tr><tr><td><code>isDone</code></td><td><code>true</code> o <code>false</code></td></tr><tr><td><code>page, limit</code></td><td>Página desde 1; máximo 100 por página</td></tr></table>
+<table><tr><th>Route</th><th>Who</th><th>Data and response</th></tr><tr><td><code>GET /cards/search</code></td><td>Logged-in user</td><td>Returns <code>data</code> and <code>meta: { total, page, limit }</code></td></tr></table><table><tr><th>Filter</th><th>Value</th></tr><tr><td><code>q</code></td><td>Text in the title or description</td></tr><tr><td><code>boardId</code></td><td>One board</td></tr><tr><td><code>labelIds</code></td><td>Comma-separated IDs; matching one is enough</td></tr><tr><td><code>assignedTo</code></td><td>The person's ID</td></tr><tr><td><code>isDone</code></td><td><code>true</code> or <code>false</code></td></tr><tr><td><code>page, limit</code></td><td>Pages start at 1; up to 100 per page</td></tr></table>
 `,
         },
         {
           id: "api-labels",
           titulo: "/labels",
-          resumen: "Etiquetas del tablero.",
+          resumen: "Board labels.",
           detalle: `
-<table><tr><th>Ruta</th><th>Quién</th><th>Datos y respuesta</th></tr><tr><td><code>GET /labels/board/:boardId</code></td><td>Miembro</td><td>Lista</td></tr><tr><td><code>POST /labels</code></td><td>Edición</td><td><code>name, color, boardId</code>. Nombre único por tablero</td></tr><tr><td><code>DELETE /labels/:id</code></td><td>Edición</td><td>La quita de todas las tarjetas</td></tr><tr><td><code>POST /labels/assign</code></td><td>Edición</td><td><code>cardId, labelId</code></td></tr><tr><td><code>DELETE /labels/unassign/:cardId/:labelId</code></td><td>Edición</td><td>204</td></tr></table>
+<table><tr><th>Route</th><th>Who</th><th>Data and response</th></tr><tr><td><code>GET /labels/board/:boardId</code></td><td>Anyone on the board</td><td>List</td></tr><tr><td><code>POST /labels</code></td><td>Owner or member</td><td><code>name, color, boardId</code>. The name is unique per board</td></tr><tr><td><code>DELETE /labels/:id</code></td><td>Owner or member</td><td>Removes it from every card</td></tr><tr><td><code>POST /labels/assign</code></td><td>Owner or member</td><td><code>cardId, labelId</code></td></tr><tr><td><code>DELETE /labels/unassign/:cardId/:labelId</code></td><td>Owner or member</td><td>204</td></tr></table>
 `,
         },
         {
           id: "api-comments",
           titulo: "/comments",
-          resumen: "Comentarios de una tarjeta.",
+          resumen: "Comments on a card.",
           detalle: `
-<table><tr><th>Ruta</th><th>Quién</th><th>Datos y respuesta</th></tr><tr><td><code>GET /comments/:cardId</code></td><td>Miembro</td><td>Del más nuevo al más viejo</td></tr><tr><td><code>POST /comments</code></td><td>Miembro</td><td><code>cardId, text</code></td></tr><tr><td><code>DELETE /comments/:id</code></td><td>Autor o dueño</td><td>Confirma el borrado</td></tr></table>
+<table><tr><th>Route</th><th>Who</th><th>Data and response</th></tr><tr><td><code>GET /comments/:cardId</code></td><td>Anyone on the board</td><td>Newest first</td></tr><tr><td><code>POST /comments</code></td><td>Anyone on the board</td><td><code>cardId, text</code></td></tr><tr><td><code>DELETE /comments/:id</code></td><td>Author or owner</td><td>Confirms the deletion</td></tr></table>
 `,
         },
         {
           id: "api-check",
           titulo: "/checklists",
-          resumen: "Subtareas.",
+          resumen: "Subtasks.",
           detalle: `
-<table><tr><th>Ruta</th><th>Quién</th><th>Datos y respuesta</th></tr><tr><td><code>GET /checklists/card/:cardId</code></td><td>Miembro</td><td>Listas con sus elementos</td></tr><tr><td><code>POST /checklists</code></td><td>Edición</td><td><code>cardId, title</code></td></tr><tr><td><code>PUT, DELETE /checklists/:id</code></td><td>Edición</td><td><code>title, order</code></td></tr><tr><td><code>POST /checklists/items</code></td><td>Edición</td><td><code>checklistId, title</code></td></tr><tr><td><code>PUT, DELETE /checklists/items/:id</code></td><td>Edición</td><td><code>title, isDone, order</code></td></tr></table>
+<table><tr><th>Route</th><th>Who</th><th>Data and response</th></tr><tr><td><code>GET /checklists/card/:cardId</code></td><td>Anyone on the board</td><td>Lists with their items</td></tr><tr><td><code>POST /checklists</code></td><td>Owner or member</td><td><code>cardId, title</code></td></tr><tr><td><code>PUT, DELETE /checklists/:id</code></td><td>Owner or member</td><td><code>title, order</code></td></tr><tr><td><code>POST /checklists/items</code></td><td>Owner or member</td><td><code>checklistId, title</code></td></tr><tr><td><code>PUT, DELETE /checklists/items/:id</code></td><td>Owner or member</td><td><code>title, isDone, order</code></td></tr></table>
 `,
         },
       ],

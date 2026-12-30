@@ -6,7 +6,7 @@ History of changes and releases.
 
 ### 2026-12-30: bug fixes
 
-Each fix is explained (in Spanish) in `MenuInteractivo/MenuBugs.html`.
+Each fix is explained in `MenuInteractivo/MenuBugs.html`.
 
 - Migrations: `RefreshToken` table (it was missing) and `BoardOrder` (order per user).
 - Security: access control on search, comments, labels, members and ordering; `JWT_SECRET` is required in production.
@@ -16,7 +16,7 @@ Each fix is explained (in Spanish) in `MenuInteractivo/MenuBugs.html`.
 - **Required:** set `JWT_SECRET`, apply the migrations, and deploy the API and the web app together.
 - Documentation: interactive menus, corrected README, and a new roadmap with its own interactive menu.
 - Repository: `.env`, `Back/prisma/dev.db` and `Back/dist` are no longer tracked. Back up your `.env` before updating.
-- All Markdown documents are now in English.
+- All Markdown documents and interactive menus are now in English.
 
 ### Earlier
 

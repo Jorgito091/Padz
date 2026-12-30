@@ -1,4 +1,4 @@
-/* Estilos compartidos por todos los menús. Cada menú solo define --tablero. */
+/* Styles shared by every menu. Each menu only sets --tablero (the board color). */
 :root {
   --tablero: #f97316;
   --tinta: #1c1917;

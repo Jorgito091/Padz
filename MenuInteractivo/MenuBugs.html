@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bugs corregidos | Padz</title>
+<title>Fixed bugs | Padz</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
 <link rel="stylesheet" href="menu.css">
 </head>
@@ -11,262 +11,262 @@
 <script>
 const MENU = {
   color: "#f59e0b",
-  titulo: "Bugs corregidos",
-  intro: "Revisión del 30 de diciembre de 2026. Qué fallaba, por qué y cómo quedó.",
+  titulo: "Fixed bugs",
+  intro: "Review of December 30, 2026. What failed, why, and how it works now.",
   listas: [
     {
-      nombre: "Impedían usar Padz",
+      nombre: "Prevented using Padz",
       tarjetas: [
         {
           id: "b-refresh-table",
-          titulo: "No se podía registrar ni entrar",
-          resumen: "Error 500 en toda instalación nueva.",
+          titulo: "Nobody could sign up or log in",
+          resumen: "Error 500 on every new installation.",
           detalle: `
-<h3>Qué fallaba</h3><p>Registro y entrada respondían 500 en una base nueva.</p><h3>Por qué</h3><p>La tabla <code>RefreshToken</code> estaba en el esquema, pero no tenía migración.</p><h3>Cómo quedó</h3><p>Hay una migración que también funciona si la tabla ya existía.</p><h3>Archivos</h3><p><code>Back/prisma/migrations/20261230120000_add_refresh_tokens</code></p>
+<h3>What failed</h3><p>Sign-up and login returned 500 on a new database.</p><h3>Why</h3><p>The <code>RefreshToken</code> table was in the schema but had no migration.</p><h3>How it works now</h3><p>There is a migration, which also works if the table already existed.</p><h3>Files</h3><p><code>Back/prisma/migrations/20261230120000_add_refresh_tokens</code></p>
 `,
         },
         {
           id: "b-sesion",
-          titulo: "Todo fallaba a los 15 minutos",
-          resumen: "La sesión nunca se renovaba.",
+          titulo: "Everything failed after 15 minutes",
+          resumen: "The session was never renewed.",
           detalle: `
-<h3>Qué fallaba</h3><p>Pasados 15 minutos, cada acción fallaba sin explicación.</p><h3>Por qué</h3><p>La pantalla descartaba el token de renovación y no salía al vencer el otro.</p><h3>Cómo quedó</h3><p>La sesión se renueva sola y, si ya no es válida, lleva a la entrada.</p><h3>Archivos</h3><p><code>Front/src/services/api.ts</code>, <code>Front/src/services/session.ts</code>, <code>Front/src/context/AuthContext.tsx</code></p>
+<h3>What failed</h3><p>After 15 minutes, every action failed without explanation.</p><h3>Why</h3><p>The web app discarded the refresh token and did not log out when the access token expired.</p><h3>How it works now</h3><p>The session renews itself and, if it is no longer valid, takes you to the login page.</p><h3>Files</h3><p><code>Front/src/services/api.ts</code>, <code>Front/src/services/session.ts</code>, <code>Front/src/context/AuthContext.tsx</code></p>
 `,
         },
         {
           id: "b-mover",
-          titulo: "Mover una tarjeta de lista no se guardaba",
-          resumen: "Al recargar regresaba a su lugar.",
+          titulo: "Moving a card to another list was not saved",
+          resumen: "It went back after reloading.",
           detalle: `
-<h3>Qué fallaba</h3><p>La tarjeta parecía moverse, pero al recargar volvía a la lista anterior.</p><h3>Por qué</h3><p>Al soltar, el código comparaba la tarjeta consigo misma y concluía que nada había cambiado.</p><h3>Cómo quedó</h3><p>Se compara con una copia hecha al empezar, y una petición guarda toda la lista.</p><h3>Archivos</h3><p><code>Front/src/hooks/useBoardData.ts</code>, <code>Back/src/controllers/cardController.ts</code></p>
+<h3>What failed</h3><p>The card seemed to move, but reloading put it back in its previous list.</p><h3>Why</h3><p>On drop, the code compared the card with itself and concluded nothing had changed.</p><h3>How it works now</h3><p>It compares against a copy made at the start, and one request saves the whole list.</p><h3>Files</h3><p><code>Front/src/hooks/useBoardData.ts</code>, <code>Back/src/controllers/cardController.ts</code></p>
 `,
         },
         {
           id: "b-vacia",
-          titulo: "Una lista vacía no aceptaba tarjetas",
-          resumen: "No era un destino válido.",
+          titulo: "An empty list did not accept cards",
+          resumen: "It was not a valid target.",
           detalle: `
-<h3>Qué fallaba</h3><p>No se podía soltar una tarjeta en una lista sin tarjetas.</p><h3>Por qué</h3><p>Solo las tarjetas eran zonas donde soltar.</p><h3>Cómo quedó</h3><p>Toda la columna lo es.</p><h3>Archivos</h3><p><code>Front/src/components/board/BoardView.tsx</code></p>
+<h3>What failed</h3><p>A card could not be dropped on a list without cards.</p><h3>Why</h3><p>Only cards were drop zones.</p><h3>How it works now</h3><p>The whole column is one.</p><h3>Files</h3><p><code>Front/src/components/board/BoardView.tsx</code></p>
 `,
         },
         {
           id: "b-limite",
-          titulo: "Bloqueo tras unos minutos de uso",
-          resumen: "100 peticiones cada 15 minutos.",
+          titulo: "Blocked after a few minutes of use",
+          resumen: "100 requests every 15 minutes.",
           detalle: `
-<h3>Qué fallaba</h3><p>Al usar la aplicación con normalidad aparecía el error 429.</p><h3>Por qué</h3><p>El límite era de 100 peticiones, y mover una tarjeta gastaba una por cada tarjeta de la lista.</p><h3>Cómo quedó</h3><p>2000 en general y 30 intentos fallidos al entrar. Mover gasta una.</p><h3>Archivos</h3><p><code>Back/src/server.ts</code>, <code>Back/src/config.ts</code></p>
+<h3>What failed</h3><p>Normal use of the app led to error 429.</p><h3>Why</h3><p>The limit was 100 requests, and moving a card used one for each card in the list.</p><h3>How it works now</h3><p>2000 in general and 30 failed login attempts. Moving a card uses one.</p><h3>Files</h3><p><code>Back/src/server.ts</code>, <code>Back/src/config.ts</code></p>
 `,
         },
       ],
     },
     {
-      nombre: "Seguridad",
+      nombre: "Security",
       tarjetas: [
         {
           id: "b-ajenos",
-          titulo: "Se podían leer datos de otros tableros",
-          resumen: "Búsqueda, comentarios, etiquetas y miembros.",
+          titulo: "Data from other boards could be read",
+          resumen: "Search, comments, labels and members.",
           detalle: `
-<h3>Qué fallaba</h3><p>Cualquier persona con cuenta podía buscar tarjetas de todos, y leer comentarios, etiquetas y miembros con solo el ID. También podía comentar.</p><h3>Por qué</h3><p>Esas rutas no revisaban el acceso.</p><h3>Cómo quedó</h3><p>Todas exigen pertenecer al tablero.</p><h3>Archivos</h3><p><code>Back/src/controllers/cardController.ts</code>, <code>Back/src/controllers/commentController.ts</code>, <code>Back/src/controllers/labelController.ts</code>, <code>Back/src/controllers/memberController.ts</code></p>
+<h3>What failed</h3><p>Anyone with an account could search everyone's cards, and read comments, labels and members with just an ID. They could also comment.</p><h3>Why</h3><p>Those routes did not check access.</p><h3>How it works now</h3><p>They all require belonging to the board.</p><h3>Files</h3><p><code>Back/src/controllers/cardController.ts</code>, <code>Back/src/controllers/commentController.ts</code>, <code>Back/src/controllers/labelController.ts</code>, <code>Back/src/controllers/memberController.ts</code></p>
 `,
         },
         {
           id: "b-cruce",
-          titulo: "Mezclar datos entre tableros",
-          resumen: "Mover, etiquetar o asignar fuera del tablero.",
+          titulo: "Data could be mixed between boards",
+          resumen: "Moving, labeling or assigning outside the board.",
           detalle: `
-<h3>Qué fallaba</h3><p>Una tarjeta podía enviarse a un tablero ajeno, llevar etiquetas de otro o asignarse a alguien de fuera.</p><h3>Por qué</h3><p>Solo se revisaba el tablero de origen.</p><h3>Cómo quedó</h3><p>El destino debe ser del mismo tablero.</p><h3>Archivos</h3><p><code>Back/src/controllers/cardController.ts</code>, <code>Back/src/controllers/labelController.ts</code></p>
+<h3>What failed</h3><p>A card could be sent to someone else's board, carry labels from another one or be assigned to an outsider.</p><h3>Why</h3><p>Only the source board was checked.</p><h3>How it works now</h3><p>The target must be on the same board.</p><h3>Files</h3><p><code>Back/src/controllers/cardController.ts</code>, <code>Back/src/controllers/labelController.ts</code></p>
 `,
         },
         {
           id: "b-orden",
-          titulo: "Reordenar tableros ajenos",
-          resumen: "Y mover los de todos los miembros.",
+          titulo: "Other people's boards could be reordered",
+          resumen: "And sorting moved them for every member.",
           detalle: `
-<h3>Qué fallaba</h3><p>Cualquiera podía cambiar el orden de cualquier tablero, y ordenar los propios movía los de los demás.</p><h3>Por qué</h3><p>El orden era un dato común del tablero y no se revisaba el acceso.</p><h3>Cómo quedó</h3><p>Cada persona tiene su orden.</p><h3>Archivos</h3><p><code>Back/src/controllers/boardController.ts</code>, <code>Back/prisma/schema.prisma</code></p>
+<h3>What failed</h3><p>Anyone could change the order of any board, and sorting your own moved them for everyone else.</p><h3>Why</h3><p>The order was shared board data and access was not checked.</p><h3>How it works now</h3><p>Each person has their own order.</p><h3>Files</h3><p><code>Back/src/controllers/boardController.ts</code>, <code>Back/prisma/schema.prisma</code></p>
 `,
         },
         {
           id: "b-clave",
-          titulo: "Clave pública para firmar sesiones",
-          resumen: "Docker usaba supersecretkey.",
+          titulo: "Public key used to sign sessions",
+          resumen: "Docker used supersecretkey.",
           detalle: `
-<h3>Qué fallaba</h3><p>Con Docker, cualquiera que leyera el código podía crear sesiones válidas de otra persona.</p><h3>Por qué</h3><p>Faltaba <code>JWT_SECRET</code> y se usaba el valor de ejemplo.</p><h3>Cómo quedó</h3><p>En producción la API no arranca sin clave propia.</p><h3>Archivos</h3><p><code>Back/src/config.ts</code>, <code>docker-compose.yml</code></p>
+<h3>What failed</h3><p>With Docker, anyone who read the code could create valid sessions for another person.</p><h3>Why</h3><p><code>JWT_SECRET</code> was missing and the sample value was used.</p><h3>How it works now</h3><p>In production, the API does not start without its own secret.</p><h3>Files</h3><p><code>Back/src/config.ts</code>, <code>docker-compose.yml</code></p>
 `,
         },
         {
           id: "b-expulsado",
-          titulo: "Una persona expulsada seguía recibiendo avisos",
-          resumen: "Y conservaba sus asignaciones.",
+          titulo: "A removed person kept receiving events",
+          resumen: "And kept their assignments.",
           detalle: `
-<h3>Qué fallaba</h3><p>Tras quitarla del tablero, su navegador recibía avisos hasta cerrarlo, y sus asignaciones no se podían quitar.</p><h3>Por qué</h3><p>Solo se borraba la membresía.</p><h3>Cómo quedó</h3><p>Se borran sus asignaciones y sale de la sala.</p><h3>Archivos</h3><p><code>Back/src/utils/membership.ts</code></p>
+<h3>What failed</h3><p>After being removed from a board, their browser received events until it was closed, and their assignments could not be removed.</p><h3>Why</h3><p>Only the membership was deleted.</p><h3>How it works now</h3><p>Their assignments are deleted and they leave the room.</p><h3>Files</h3><p><code>Back/src/utils/membership.ts</code></p>
 `,
         },
         {
           id: "b-detalle-error",
-          titulo: "Los errores mostraban detalles internos",
-          resumen: "Mensajes de la base de datos.",
+          titulo: "Errors showed internal details",
+          resumen: "Database messages.",
           detalle: `
-<h3>Qué fallaba</h3><p>Un error 500 enviaba el mensaje interno. Duplicados y datos mal formados también daban 500.</p><h3>Por qué</h3><p>El manejador reenviaba cualquier mensaje.</p><h3>Cómo quedó</h3><p>Mensaje genérico en los 500, y códigos 400, 404 o 409 donde corresponde.</p><h3>Archivos</h3><p><code>Back/src/middleware/errorHandler.ts</code></p>
+<h3>What failed</h3><p>A 500 error sent the internal message. Duplicates and malformed data also returned 500.</p><h3>Why</h3><p>The handler forwarded any message.</p><h3>How it works now</h3><p>A generic message for 500 errors, and codes 400, 404 or 409 where they apply.</p><h3>Files</h3><p><code>Back/src/middleware/errorHandler.ts</code></p>
 `,
         },
       ],
     },
     {
-      nombre: "Tablero y tarjetas",
+      nombre: "Board and cards",
       tarjetas: [
         {
           id: "b-vivo",
-          titulo: "Los cambios de otros no aparecían",
-          resumen: "Había que recargar.",
+          titulo: "Other people's changes did not appear",
+          resumen: "You had to reload.",
           detalle: `
-<h3>Qué fallaba</h3><p>El aviso llegaba, pero la pantalla no cambiaba.</p><h3>Por qué</h3><p>Se pedía el tablero nuevo y se descartaba la respuesta. Además, tras reconectar no se volvía a la sala.</p><h3>Cómo quedó</h3><p>La respuesta se aplica y la reconexión recupera la sala.</p><h3>Archivos</h3><p><code>Front/src/hooks/useBoardData.ts</code>, <code>Front/src/services/socket.ts</code></p>
+<h3>What failed</h3><p>The event arrived, but the screen did not change.</p><h3>Why</h3><p>The new board was requested and the response discarded. Also, the room was not rejoined after a reconnection.</p><h3>How it works now</h3><p>The response is applied and reconnecting restores the room.</p><h3>Files</h3><p><code>Front/src/hooks/useBoardData.ts</code>, <code>Front/src/services/socket.ts</code></p>
 `,
         },
         {
           id: "b-fecha",
-          titulo: "El vencimiento guardaba la fecha anterior",
-          resumen: "Siempre un cambio atrás.",
+          titulo: "The due date saved the previous value",
+          resumen: "Always one change behind.",
           detalle: `
-<h3>Qué fallaba</h3><p>Al elegir una fecha se guardaba la que había antes.</p><h3>Por qué</h3><p>Un temporizador usaba el valor viejo.</p><h3>Cómo quedó</h3><p>Se guarda el valor visible al salir del campo.</p><h3>Archivos</h3><p><code>Front/src/components/modals/CardDetailModal.tsx</code></p>
+<h3>What failed</h3><p>Choosing a date saved the one that was there before.</p><h3>Why</h3><p>A timer used the old value.</p><h3>How it works now</h3><p>The visible value is saved when you leave the field.</p><h3>Files</h3><p><code>Front/src/components/modals/CardDetailModal.tsx</code></p>
 `,
         },
         {
           id: "b-modal",
-          titulo: "El detalle trabajaba con datos viejos",
-          resumen: "Etiquetas, personas y posición.",
+          titulo: "The card detail used stale data",
+          resumen: "Labels, people and position.",
           detalle: `
-<h3>Qué fallaba</h3><p>Quitar una etiqueta recién puesta daba error, y guardar podía devolver la tarjeta a otra lista.</p><h3>Por qué</h3><p>La ventana usaba una copia tomada al abrirse y enviaba todos los campos.</p><h3>Cómo quedó</h3><p>Lee la tarjeta actual y envía solo lo que cambió, sin borrar lo que escribes.</p><h3>Archivos</h3><p><code>Front/src/components/modals/CardDetailModal.tsx</code>, <code>Front/src/pages/DashboardPage.tsx</code></p>
+<h3>What failed</h3><p>Removing a label you had just added failed, and saving could send the card back to another list.</p><h3>Why</h3><p>The window used a copy taken when it opened and sent every field.</p><h3>How it works now</h3><p>It reads the current card and sends only what changed, without erasing what you are typing.</p><h3>Files</h3><p><code>Front/src/components/modals/CardDetailModal.tsx</code>, <code>Front/src/pages/DashboardPage.tsx</code></p>
 `,
         },
         {
           id: "b-dueno",
-          titulo: "No se podía asignar al dueño",
-          resumen: "No salía en la lista.",
+          titulo: "The owner could not be assigned",
+          resumen: "They were not in the list.",
           detalle: `
-<h3>Qué fallaba</h3><p>El dueño no aparecía al asignar.</p><h3>Por qué</h3><p>No está en la tabla de miembros.</p><h3>Cómo quedó</h3><p>Se añade a la lista, también en la búsqueda.</p><h3>Archivos</h3><p><code>Front/src/components/modals/CardDetailModal.tsx</code>, <code>Front/src/pages/SearchPage.tsx</code></p>
+<h3>What failed</h3><p>The owner did not appear when assigning.</p><h3>Why</h3><p>They are not in the members table.</p><h3>How it works now</h3><p>They are added to the list, and to the search page too.</p><h3>Files</h3><p><code>Front/src/components/modals/CardDetailModal.tsx</code>, <code>Front/src/pages/SearchPage.tsx</code></p>
 `,
         },
         {
           id: "b-invitado",
-          titulo: "El invitado veía acciones prohibidas",
-          resumen: "Fallaban sin aviso.",
+          titulo: "Viewers saw actions they could not use",
+          resumen: "They failed without notice.",
           detalle: `
-<h3>Qué fallaba</h3><p>Podía pulsar borrar o arrastrar; la tarjeta desaparecía y luego volvía.</p><h3>Por qué</h3><p>Los botones no dependían del rol.</p><h3>Cómo quedó</h3><p>Solo se muestran a quien puede usarlos.</p><h3>Archivos</h3><p><code>Front/src/components/board/BoardView.tsx</code>, <code>Front/src/components/SortableCard.tsx</code>, <code>Front/src/components/modals/CardDetailModal.tsx</code></p>
+<h3>What failed</h3><p>They could press delete or drag; the card disappeared and then came back.</p><h3>Why</h3><p>The buttons did not depend on the role.</p><h3>How it works now</h3><p>They are only shown to people who can use them.</p><h3>Files</h3><p><code>Front/src/components/board/BoardView.tsx</code>, <code>Front/src/components/SortableCard.tsx</code>, <code>Front/src/components/modals/CardDetailModal.tsx</code></p>
 `,
         },
         {
           id: "b-cancelar",
-          titulo: "Cancelar creaba la lista",
-          resumen: "El botón enviaba el formulario.",
+          titulo: "Canceling created the list",
+          resumen: "The button submitted the form.",
           detalle: `
-<h3>Qué fallaba</h3><p>La X de Nueva lista la creaba si ya tenía nombre.</p><h3>Por qué</h3><p>Faltaba <code>type="button"</code>.</p><h3>Cómo quedó</h3><p>Solo cierra.</p><h3>Archivos</h3><p><code>Front/src/components/board/BoardView.tsx</code></p>
+<h3>What failed</h3><p>The X in the new list form created the list if it already had a name.</p><h3>Why</h3><p><code>type="button"</code> was missing.</p><h3>How it works now</h3><p>It only closes the form.</p><h3>Files</h3><p><code>Front/src/components/board/BoardView.tsx</code></p>
 `,
         },
         {
           id: "b-borrar",
-          titulo: "Borrar una lista sin preguntar",
-          resumen: "Con todas sus tarjetas.",
+          titulo: "A list was deleted without asking",
+          resumen: "Along with all its cards.",
           detalle: `
-<h3>Qué fallaba</h3><p>Un clic eliminaba la lista completa.</p><h3>Por qué</h3><p>No había confirmación.</p><h3>Cómo quedó</h3><p>Listas, tarjetas y miembros piden confirmar.</p><h3>Archivos</h3><p><code>Front/src/hooks/useBoardData.ts</code>, <code>Front/src/components/modals/MembersModal.tsx</code></p>
+<h3>What failed</h3><p>One click deleted the whole list.</p><h3>Why</h3><p>There was no confirmation.</p><h3>How it works now</h3><p>Lists, cards and members ask for confirmation.</p><h3>Files</h3><p><code>Front/src/hooks/useBoardData.ts</code>, <code>Front/src/components/modals/MembersModal.tsx</code></p>
 `,
         },
         {
           id: "b-estrella",
-          titulo: "Editar un tablero le quitaba la estrella",
-          resumen: "Hasta recargar.",
+          titulo: "Editing a board removed its star",
+          resumen: "Until you reloaded.",
           detalle: `
-<h3>Qué fallaba</h3><p>Tras editarlo, perdía estrella y miembros en pantalla.</p><h3>Por qué</h3><p>La respuesta, incompleta, reemplazaba al tablero.</p><h3>Cómo quedó</h3><p>Se combina con lo que ya había.</p><h3>Archivos</h3><p><code>Front/src/hooks/useBoardData.ts</code></p>
+<h3>What failed</h3><p>After editing, it lost its star and members on screen.</p><h3>Why</h3><p>The response, which is incomplete, replaced the board.</p><h3>How it works now</h3><p>It is merged with what was already there.</p><h3>Files</h3><p><code>Front/src/hooks/useBoardData.ts</code></p>
 `,
         },
         {
           id: "b-subtareas",
-          titulo: "Subtareas guardadas a medias",
-          resumen: "Y texto perdido.",
+          titulo: "Subtasks were half saved",
+          resumen: "And text was lost.",
           detalle: `
-<h3>Qué fallaba</h3><p>Un nombre vacío detenía el guardado con parte ya aplicada. Si fallaba añadir, se borraba lo escrito.</p><h3>Por qué</h3><p>Se validaba a mitad del proceso.</p><h3>Cómo quedó</h3><p>Se valida antes y el texto se conserva.</p><h3>Archivos</h3><p><code>Front/src/components/card/CardChecklists.tsx</code></p>
+<h3>What failed</h3><p>An empty name stopped the save with part of it already applied. If adding failed, what you typed was erased.</p><h3>Why</h3><p>Validation happened halfway through.</p><h3>How it works now</h3><p>It validates first and keeps the text.</p><h3>Files</h3><p><code>Front/src/components/card/CardChecklists.tsx</code></p>
 `,
         },
       ],
     },
     {
-      nombre: "Pantallas",
+      nombre: "Screens",
       tarjetas: [
         {
           id: "b-perfil",
-          titulo: "El perfil no se guardaba sin foto",
-          resumen: "Error 400 sin mensaje.",
+          titulo: "The profile did not save without a picture",
+          resumen: "Error 400 with no message.",
           detalle: `
-<h3>Qué fallaba</h3><p>Cambiar el nombre o el tema fallaba si no había foto.</p><h3>Por qué</h3><p>El servidor rechazaba la dirección vacía.</p><h3>Cómo quedó</h3><p>Vacío es válido y quita la foto. Los errores se muestran.</p><h3>Archivos</h3><p><code>Back/src/validation/auth.ts</code>, <code>Front/src/components/modals/ProfileModal.tsx</code></p>
+<h3>What failed</h3><p>Changing the name or theme failed if there was no picture.</p><h3>Why</h3><p>The server rejected the empty address.</p><h3>How it works now</h3><p>Empty is valid and removes the picture. Errors are shown.</p><h3>Files</h3><p><code>Back/src/validation/auth.ts</code>, <code>Front/src/components/modals/ProfileModal.tsx</code></p>
 `,
         },
         {
           id: "b-oscuro",
-          titulo: "Modo oscuro ilegible",
-          resumen: "Texto negro sobre fondo negro.",
+          titulo: "Dark mode was unreadable",
+          resumen: "Black text on a black background.",
           detalle: `
-<h3>Qué fallaba</h3><p>Los títulos del inicio no se veían y el tablero perdía su color.</p><h3>Por qué</h3><p>Había selectores CSS inválidos y los colores fijos del tablero se aplicaban a todo.</p><h3>Cómo quedó</h3><p>Selectores corregidos; solo el tablero conserva sus colores.</p><h3>Archivos</h3><p><code>Front/src/index.css</code>, <code>Front/src/pages/DashboardPage.tsx</code></p>
+<h3>What failed</h3><p>Titles on the home page were invisible and boards lost their color.</p><h3>Why</h3><p>Some CSS selectors were invalid, and the board's fixed colors applied to everything.</p><h3>How it works now</h3><p>The selectors are fixed, and only the board keeps its colors.</p><h3>Files</h3><p><code>Front/src/index.css</code>, <code>Front/src/pages/DashboardPage.tsx</code></p>
 `,
         },
         {
           id: "b-busqueda",
-          titulo: "No se podía llegar a la búsqueda",
-          resumen: "Ni volver de ella.",
+          titulo: "There was no way to reach the search page",
+          resumen: "Or to come back from it.",
           detalle: `
-<h3>Qué fallaba</h3><p>Ningún enlace llevaba a <code>/search</code>. Una búsqueda nueva conservaba la página anterior y los resultados no se abrían.</p><h3>Por qué</h3><p>La pantalla no estaba conectada.</p><h3>Cómo quedó</h3><p>Lupa en la barra, enlace de regreso y resultados que abren la tarjeta.</p><h3>Archivos</h3><p><code>Front/src/pages/SearchPage.tsx</code></p>
+<h3>What failed</h3><p>No link led to <code>/search</code>. A new search kept the previous page number, and results could not be opened.</p><h3>Why</h3><p>The page was not connected.</p><h3>How it works now</h3><p>There is a magnifying glass in the bar, a link back, and results open the card.</p><h3>Files</h3><p><code>Front/src/pages/SearchPage.tsx</code></p>
 `,
         },
         {
           id: "b-limpiar",
-          titulo: "Limpiar todo no hacía nada",
-          resumen: "En notificaciones.",
+          titulo: "Clear all did nothing",
+          resumen: "In notifications.",
           detalle: `
-<h3>Qué fallaba</h3><p>El botón no tenía función.</p><h3>Por qué</h3><p>Quedó pendiente.</p><h3>Cómo quedó</h3><p>Borra las propias, con una ruta nueva.</p><h3>Archivos</h3><p><code>Front/src/components/NotificationPanel.tsx</code>, <code>Back/src/controllers/notificationController.ts</code></p>
+<h3>What failed</h3><p>The <b>Limpiar todo</b> (clear all) button had no function.</p><h3>Why</h3><p>It was left unfinished.</p><h3>How it works now</h3><p>It deletes your own notifications, through a new route.</p><h3>Files</h3><p><code>Front/src/components/NotificationPanel.tsx</code>, <code>Back/src/controllers/notificationController.ts</code></p>
 `,
         },
         {
           id: "b-varios",
-          titulo: "Detalles visuales",
-          resumen: "Vencidas, móvil, ventanas y ajustes.",
+          titulo: "Visual details",
+          resumen: "Overdue cards, phones, windows and settings.",
           detalle: `
-<ul><li>Las tarjetas vencidas se veían igual que las demás. Ahora son rojas, o ámbar si falta menos de un día.</li><li>En el teléfono no había botón para crear tableros.</li><li>Las ventanas quedaban debajo de la barra superior.</li><li><b>Ajustes</b> se encimaba en otra línea y lo veía quien no podía usarlo.</li><li>El inicio decía que no había tableros mientras cargaba.</li></ul>
+<ul><li>Overdue cards looked like any other. Now they are red, or amber if due in less than a day.</li><li>On phones there was no button to create boards.</li><li>Windows appeared under the top bar.</li><li><b>Ajustes</b> (settings) wrapped onto another line, and was shown to people who could not use it.</li><li>The home page said there were no boards while it was loading.</li></ul>
 `,
         },
       ],
     },
     {
-      nombre: "Pendientes",
+      nombre: "Pending",
       tarjetas: [
         {
           id: "p-clave",
-          titulo: "Recuperar contraseña",
-          resumen: "El enlace existe, la función no.",
+          titulo: "Password recovery",
+          resumen: "The link exists, the feature does not.",
           detalle: `
-<p>Hace falta un servicio de correo y dos rutas nuevas.</p>
+<p>It needs an email service and two new routes.</p>
 `,
         },
         {
           id: "p-repo",
-          titulo: "Actualizar una copia anterior",
-          resumen: "Respalda tu .env antes de traer los cambios.",
+          titulo: "Updating an older copy",
+          resumen: "Back up your .env before pulling the changes.",
           detalle: `
-<p><code>.env</code>, <code>Back/prisma/dev.db</code> y <code>Back/dist</code> ya no se versionan. Git los borra de las copias que ya existían al traer este cambio, así que respalda tu <code>.env</code> antes.</p><p>Las versiones que quedan en el último commit anterior no tienen claves: el <code>.env</code> solo apuntaba a un archivo local y <code>dev.db</code> estaba vacío. <code>dist</code> se genera con <code>npm run build</code>.</p>
+<p><code>.env</code>, <code>Back/prisma/dev.db</code> and <code>Back/dist</code> are no longer tracked. Git deletes them from existing copies when they pull this change, so back up your <code>.env</code> first.</p><p>The versions in the last commit that had them contain no secrets: <code>.env</code> only pointed to a local file and <code>dev.db</code> was empty. <code>dist</code> is generated with <code>npm run build</code>.</p>
 `,
         },
         {
           id: "p-vivo",
-          titulo: "Comentarios en vivo",
-          resumen: "Solo se cargan al abrir la tarjeta.",
+          titulo: "Live comments",
+          resumen: "They only load when the card opens.",
           detalle: `
-<p>Lo mismo pasa con las subtareas de una tarjeta que ya está abierta.</p>
+<p>The same happens with the subtasks of a card that is already open.</p>
 `,
         },
         {
           id: "p-cors",
-          titulo: "Orígenes permitidos",
-          resumen: "La API acepta cualquiera.",
+          titulo: "Allowed origins",
+          resumen: "The API accepts any.",
           detalle: `
-<p>Antes de publicar conviene limitar CORS y Socket.io al dominio de la pantalla, en <code>Back/src/server.ts</code>.</p>
+<p>Before deploying, limit CORS and Socket.io to the web app's domain, in <code>Back/src/server.ts</code>.</p>
 `,
         },
       ],

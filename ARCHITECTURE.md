@@ -35,7 +35,7 @@ flowchart TB
 - **Real time:** Socket.io rooms per board and per user. Controllers emit events through `req.app.get('io')`.
 - **Permissions:** `Back/src/utils/boardAccess.ts` and `cardAccess.ts`. Every route that receives an ID must use them.
 - **Card order:** `PUT /api/cards/reorder` saves a whole list in one transaction.
-- Step-by-step detail (in Spanish): `MenuInteractivo/MenuFlujos.html`.
+- Step-by-step detail: `MenuInteractivo/MenuFlujos.html`.
 
 ## Design decisions
 

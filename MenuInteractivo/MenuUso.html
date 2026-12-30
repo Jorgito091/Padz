@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Uso de Padz | Padz</title>
+<title>Using Padz | Padz</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
 <link rel="stylesheet" href="menu.css">
 </head>
@@ -11,105 +11,105 @@
 <script>
 const MENU = {
   color: "#0ea5e9",
-  titulo: "Uso de Padz",
-  intro: "Qué puede hacer cada persona y dónde está cada cosa.",
+  titulo: "Using Padz",
+  intro: "What each person can do and where to find it. The app is in Spanish, so buttons are quoted as they appear.",
   listas: [
     {
-      nombre: "Empezar",
+      nombre: "Getting started",
       tarjetas: [
         {
           id: "cuenta",
-          titulo: "Crear cuenta y entrar",
-          resumen: "Correo, nombre y contraseña.",
+          titulo: "Sign up and log in",
+          resumen: "Email, name and password.",
           detalle: `
-<p>En <b>Regístrate gratis</b> se piden nombre, correo y contraseña. La contraseña necesita 8 caracteres o más, con mayúscula, minúscula, número y un símbolo.</p><p>La sesión se renueva sola mientras se use la aplicación. Vence tras 30 días sin entrar.</p><h3>Pendiente</h3><p>El enlace <b>¿Olvidaste tu contraseña?</b> todavía no hace nada: no existe la recuperación por correo.</p>
+<p><b>Regístrate gratis</b> (sign up for free) asks for a name, email and password. The password needs at least 8 characters, with uppercase, lowercase, a number and a symbol.</p><p>The session renews itself while you use the app. It expires after 30 days without logging in.</p><h3>Pending</h3><p>The <b>¿Olvidaste tu contraseña?</b> (forgot your password?) link does nothing yet: there is no email recovery.</p>
 `,
         },
         {
           id: "perfil",
-          titulo: "Perfil y tema",
-          resumen: "Nombre, foto y modo claro u oscuro.",
+          titulo: "Profile and theme",
+          resumen: "Name, picture, and light or dark mode.",
           detalle: `
-<p>Se abre con el círculo de arriba a la derecha. La foto se indica con la dirección de una imagen y puede quedar vacía.</p><p>El tema se aplica al guardar. Los tableros conservan su color en los dos temas.</p>
+<p>Open it with the circle at the top right. The picture is set with an image address and can be left empty.</p><p>The theme applies when you save. Boards keep their color in both themes.</p>
 `,
         },
         {
           id: "roles",
-          titulo: "Qué puede hacer cada rol",
-          resumen: "Dueño, colaborador e invitado.",
+          titulo: "What each role can do",
+          resumen: "Owner, member and viewer.",
           detalle: `
-<table><tr><th>Acción</th><th>Dueño</th><th>Colaborador</th><th>Invitado</th></tr><tr><td>Ver el tablero</td><td>Sí</td><td>Sí</td><td>Sí</td></tr><tr><td>Comentar</td><td>Sí</td><td>Sí</td><td>Sí</td></tr><tr><td>Crear, editar y mover tarjetas y listas</td><td>Sí</td><td>Sí</td><td>No</td></tr><tr><td>Etiquetas, asignaciones y subtareas</td><td>Sí</td><td>Sí</td><td>No</td></tr><tr><td>Cambiar título, descripción o color</td><td>Sí</td><td>No</td><td>No</td></tr><tr><td>Invitar, quitar y cambiar roles</td><td>Sí</td><td>No</td><td>No</td></tr><tr><td>Borrar comentarios ajenos</td><td>Sí</td><td>No</td><td>No</td></tr><tr><td>Eliminar el tablero</td><td>Sí</td><td>No, solo salir</td><td>No, solo salir</td></tr></table>
+<table><tr><th>Action</th><th>Owner</th><th>Member</th><th>Viewer</th></tr><tr><td>See the board</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Comment</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Create, edit and move cards and lists</td><td>Yes</td><td>Yes</td><td>No</td></tr><tr><td>Labels, assignments and subtasks</td><td>Yes</td><td>Yes</td><td>No</td></tr><tr><td>Change title, description or color</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>Invite, remove and change roles</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>Delete other people's comments</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>Delete the board</td><td>Yes</td><td>No, only leave</td><td>No, only leave</td></tr></table><p>The app calls a member <b>Colaborador</b> and a viewer <b>Invitado</b>.</p>
 `,
         },
       ],
     },
     {
-      nombre: "Tableros",
+      nombre: "Boards",
       tarjetas: [
         {
           id: "tableros",
-          titulo: "Crear y ordenar tableros",
-          resumen: "Color, estrella y orden personal.",
+          titulo: "Create and sort boards",
+          resumen: "Color, star and personal order.",
           detalle: `
-<ul><li><b>Crear Tablero</b> pide título, descripción y color.</li><li>La estrella manda el tablero a <b>Destacados</b>.</li><li>Se ordenan arrastrándolos. El orden y la estrella son de cada persona: no cambian lo que ven los demás.</li><li>El lápiz y el bote de basura aparecen al pasar el cursor.</li></ul>
+<ul><li><b>Crear Tablero</b> (create board) asks for a title, description and color.</li><li>The star moves the board to <b>Destacados</b> (starred).</li><li>Drag boards to sort them. The order and the star belong to each person: they do not change what others see.</li><li>The pencil and the trash can appear on hover.</li></ul>
 `,
         },
         {
           id: "miembros",
-          titulo: "Invitar gente",
-          resumen: "La persona ya debe tener cuenta.",
+          titulo: "Invite people",
+          resumen: "They must already have an account.",
           detalle: `
-<ol><li>Abre el tablero y pulsa el botón <b>+</b> junto a los círculos de miembros.</li><li>Escribe el correo con el que esa persona se registró.</li><li>Elige colaborador o invitado.</li></ol><p>Al quitar a alguien, también se le quitan las tarjetas que tenía asignadas en ese tablero.</p>
+<ol><li>Open the board and press the <b>+</b> button next to the member circles.</li><li>Enter the email that person signed up with.</li><li>Choose member or viewer.</li></ol><p>Removing someone also unassigns them from their cards on that board.</p>
 `,
         },
       ],
     },
     {
-      nombre: "Tarjetas",
+      nombre: "Cards",
       tarjetas: [
         {
           id: "mover",
-          titulo: "Crear y mover tarjetas",
-          resumen: "Arrastrar dentro de una lista o a otra.",
+          titulo: "Create and move cards",
+          resumen: "Drag within a list or to another one.",
           detalle: `
-<p><b>Añadir tarjeta</b> la pone al final de la lista. Enter guarda; Mayús + Enter hace un salto de línea.</p><p>Para moverla, arrástrala. Si la sueltas fuera de las listas, regresa a su lugar.</p>
+<p><b>Añadir tarjeta</b> (add card) puts it at the end of the list. Enter saves; Shift + Enter adds a line break.</p><p>Drag a card to move it. If you drop it outside the lists, it goes back to its place.</p>
 `,
         },
         {
           id: "detalle",
-          titulo: "Detalle de la tarjeta",
-          resumen: "Cada campo se guarda al salir de él.",
+          titulo: "Card detail",
+          resumen: "Each field saves when you leave it.",
           detalle: `
-<p>No hay botón de guardar: el título, la descripción y el vencimiento se guardan cuando pasas a otro campo. <b>Listo</b> solo cierra.</p><h3>Vencimiento en el tablero</h3><ul><li>Rojo: ya venció.</li><li>Ámbar: vence en menos de 24 horas.</li><li>Gris: falta más, o la tarjeta está terminada.</li></ul>
+<p>There is no save button: the title, description and due date are saved when you move to another field. <b>Listo</b> (done) only closes the card.</p><h3>Due dates on the board</h3><ul><li>Red: overdue.</li><li>Amber: due in less than 24 hours.</li><li>Gray: due later, or the card is done.</li></ul>
 `,
         },
         {
           id: "subtareas",
-          titulo: "Subtareas",
-          resumen: "Listas de pasos con avance.",
+          titulo: "Subtasks",
+          resumen: "Lists of steps with progress.",
           detalle: `
-<p>Una tarjeta puede tener varias listas de subtareas. El tablero muestra el total, por ejemplo <b>2/5</b>.</p><p><b>Editar</b> permite renombrar, quitar y añadir, y guarda todo junto.</p>
+<p>A card can have several subtask lists. The board shows the total, for example <b>2/5</b>.</p><p><b>Editar</b> (edit) lets you rename, remove and add, and saves everything together.</p>
 `,
         },
       ],
     },
     {
-      nombre: "Encontrar y enterarse",
+      nombre: "Finding things and staying informed",
       tarjetas: [
         {
           id: "buscar",
-          titulo: "Búsqueda avanzada",
-          resumen: "La lupa de la barra superior.",
+          titulo: "Advanced search",
+          resumen: "The magnifying glass in the top bar.",
           detalle: `
-<p>Filtra por texto, tablero, persona asignada, etiqueta y estado. Las etiquetas y personas aparecen después de elegir un tablero.</p><p>Al pulsar un resultado se abre su tarjeta. Solo aparecen tarjetas de tableros a los que perteneces.</p>
+<p>Filter by text, board, assignee, label and status. Labels and people appear after you choose a board.</p><p>Clicking a result opens its card. Only cards from boards you belong to appear.</p>
 `,
         },
         {
           id: "avisos",
-          titulo: "Notificaciones",
-          resumen: "Llegan cuando te asignan una tarjeta.",
+          titulo: "Notifications",
+          resumen: "They arrive when a card is assigned to you.",
           detalle: `
-<p>La campana muestra cuántas hay sin leer. Se pueden marcar como leídas, eliminar una por una o usar <b>Limpiar todo</b>.</p><p>Asignarte una tarjeta a ti mismo no genera aviso.</p>
+<p>The bell shows how many are unread. You can mark them as read, delete them one by one or use <b>Limpiar todo</b> (clear all).</p><p>Assigning a card to yourself does not send a notification.</p>
 `,
         },
       ],
