@@ -6,8 +6,8 @@ import prisma from '../prisma';
 import { AppError } from '../utils/AppError';
 import { catchAsync } from '../utils/catchAsync';
 import crypto from 'crypto';
+import { JWT_SECRET } from '../config';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey';
 const ACCESS_TOKEN_EXPIRY = (process.env.ACCESS_TOKEN_EXPIRY || '15m') as SignOptions['expiresIn'];
 const REFRESH_TOKEN_EXPIRY_DAYS = parseInt(process.env.REFRESH_TOKEN_EXPIRY_DAYS || '30', 10);
 
@@ -85,7 +85,7 @@ export const login = catchAsync(async (req: Request, res: Response) => {
 });
 
 export const refresh = catchAsync(async (req: Request, res: Response) => {
-    const { refreshToken } = req.body;
+    const { refreshToken } = req.body ?? {};
     if (!refreshToken) throw new AppError('Refresh token required', 400);
 
     const tokenHash = hashToken(refreshToken);
@@ -94,7 +94,13 @@ export const refresh = catchAsync(async (req: Request, res: Response) => {
     if (stored.expiresAt < new Date()) throw new AppError('Refresh token expired', 401);
 
     // rotate: revoke old and create new
-    await prisma.refreshToken.update({ where: { id: stored.id }, data: { revoked: true } });
+    // The condition on `revoked` makes the rotation atomic: only one of two simultaneous
+    // requests with the same token can win.
+    const { count } = await prisma.refreshToken.updateMany({
+        where: { id: stored.id, revoked: false },
+        data: { revoked: true }
+    });
+    if (count === 0) throw new AppError('Invalid refresh token', 401);
 
     const newRefreshToken = generateRefreshToken();
     const newHash = hashToken(newRefreshToken);
@@ -108,7 +114,7 @@ export const refresh = catchAsync(async (req: Request, res: Response) => {
 });
 
 export const logout = catchAsync(async (req: Request, res: Response) => {
-    const { refreshToken } = req.body;
+    const { refreshToken } = req.body ?? {};
     if (!refreshToken) return res.status(204).send();
 
     const tokenHash = hashToken(refreshToken);

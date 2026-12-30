@@ -25,6 +25,8 @@ services:
     environment:
       DATABASE_URL: postgres://postgres:password@db:5432/padz
       PORT: 4000
+      # Obligatorio: definir JWT_SECRET en el .env de la raíz
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en el archivo .env de la raiz}
     ports:
       - "4000:4000"
     depends_on:

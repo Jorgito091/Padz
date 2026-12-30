@@ -2,10 +2,10 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import dotenv from 'dotenv';
 import { createServer, Server as HttpServer } from 'http';
 import { Server, Socket } from 'socket.io';
 import jwt from 'jsonwebtoken';
+import { JWT_SECRET, PORT, RATE_LIMIT_MAX, AUTH_RATE_LIMIT_MAX } from './config';
 import prisma from './prisma';
 
 import boardRoutes from './routes/boardRoutes';
@@ -18,11 +18,6 @@ import labelRoutes from './routes/labelRoutes';
 import notificationRoutes from './routes/notificationRoutes';
 import checklistRoutes from './routes/checklistRoutes';
 import { errorHandler } from './middleware/errorHandler';
-
-dotenv.config();
-
-const PORT = process.env.PORT || 3001;
-const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey';
 
 /**
  * Creates and configures the Express app and the associated HTTP & Socket.io servers.
@@ -37,12 +32,24 @@ export function createApp() {
   app.use(helmet());
   const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 100,
+    max: RATE_LIMIT_MAX,
     standardHeaders: true,
     legacyHeaders: false,
+    message: { error: 'Demasiadas peticiones. Intenta de nuevo en unos minutos.' },
   });
-  app.use(limiter);
+  // Stricter limit against password guessing; only failed attempts count
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: AUTH_RATE_LIMIT_MAX,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skipSuccessfulRequests: true,
+    message: { error: 'Demasiados intentos. Intenta de nuevo en unos minutos.' },
+  });
+  // CORS goes first so the browser can also read 429 responses
   app.use(cors());
+  app.use(limiter);
+  app.use(['/api/auth/login', '/api/auth/register'], authLimiter);
   app.use(express.json());
 
   // HTTP server & Socket.io
@@ -76,6 +83,8 @@ export function createApp() {
   // Socket.io event handlers
   io.on('connection', (socket: Socket) => {
     console.log(`Socket connected: ${socket.id} for user ${socket.data.userId}`);
+    // Personal room (notifications). Joined here so it also survives reconnections.
+    socket.join(socket.data.userId);
 
     socket.on('join-board', async (boardId: string) => {
       try {

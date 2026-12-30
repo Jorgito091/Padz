@@ -10,7 +10,11 @@ export const validate = (schema: ZodSchema<any>) => (req: Request, res: Response
     // Use parsed.query only for validation result, do not overwrite Express internals
     next();
   } catch (err: any) {
-    return res.status(400).json({ message: 'Validation error', details: err.errors ?? err.message });
+    return res.status(400).json({
+      error: err.errors?.[0]?.message ?? 'Validation error',
+      message: 'Validation error',
+      details: err.errors ?? err.message,
+    });
   }
 };
 
