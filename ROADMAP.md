@@ -1,163 +1,163 @@
-# Roadmap de Padz
+# Padz roadmap
 
-Última revisión: 30 de diciembre de 2026
+Last reviewed: December 30, 2026
 
-Las fases van en orden de prioridad y no tienen fechas: Padz no está en uso activo. Si se retoma, conviene empezar por la fase 1. También está como menú en `MenuInteractivo/MenuRoadmap.html`.
+Phases are in priority order and have no dates, because Padz is not in active use. If work resumes, start with phase 1. The roadmap is also available as an interactive menu, in Spanish, at `MenuInteractivo/MenuRoadmap.html`.
 
-**Tamaño:** chico es un cambio acotado, mediano toca la API y la pantalla, y grande requiere decidir algo antes de empezar.
+**Size:** small is a contained change, medium touches the API and the interface, and large needs a decision before starting.
 
-## Fase 1: Seguridad y limpieza
+## Phase 1: Security and cleanup
 
-Antes de volver a publicarlo. Nada de esto cambia lo que ve el usuario.
+Before publishing it again. None of this changes what users see.
 
-| Mejora | Prioridad | Tamaño |
+| Improvement | Priority | Size |
 |---|---|---|
-| Actualizar dependencias | Alta | Chico |
-| Limitar los orígenes permitidos | Alta | Chico |
-| Borrar sesiones vencidas | Media | Chico |
-| Quitar código sin uso | Baja | Chico |
+| Update dependencies | High | Small |
+| Restrict allowed origins | High | Small |
+| Delete expired sessions | Medium | Small |
+| Remove unused code | Low | Small |
 
-### Actualizar dependencias
+### Update dependencies
 
-Al 30 de diciembre de 2026 hay avisos críticos o altos en paquetes que Padz usa directamente o a través de otros: axios, vite, react-router y Socket.io, entre ellos.
+As of December 30, 2026, there are critical or high advisories in packages Padz uses directly or through others, including axios, vite, react-router and Socket.io.
 
-**Listo cuando:** npm audit no muestra avisos altos ni críticos, y pasan las pruebas y la compilación. Después, CI falla si aparece uno nuevo: hoy lo ignora con `|| true`.
+**Done when:** `npm audit` shows no high or critical advisories, and the tests and builds pass. After that, CI fails if a new one appears; today it ignores them with `|| true`.
 
-### Limitar los orígenes permitidos
+### Restrict allowed origins
 
-Cualquier página web puede llamar a la API.
+Any website can call the API.
 
-**Listo cuando:** Una variable `CORS_ORIGIN` define los dominios permitidos en `Back/src/server.ts`, y otro origen se rechaza.
+**Done when:** A `CORS_ORIGIN` variable sets the allowed domains in `Back/src/server.ts`, and any other origin is rejected.
 
-### Borrar sesiones vencidas
+### Delete expired sessions
 
-Cada renovación agrega una fila y ninguna se borra.
+Each renewal adds a row to `RefreshToken`, and none are ever deleted.
 
-**Listo cuando:** Una tarea diaria borra las vencidas.
+**Done when:** A daily job deletes the expired ones.
 
-### Quitar código sin uso
+### Remove unused code
 
-`ConfigMenu`, `ThemeToggle` y `LoadingButton` no se usan. En `Back` sobran `@hono/node-server` y scripts sueltos como `test_api.js`, que apunta a un puerto viejo.
+`ConfigMenu`, `ThemeToggle` and `LoadingButton` are not used. In `Back`, `@hono/node-server` is unnecessary, and so are loose scripts such as `test_api.js`, which points to an old port.
 
-**Listo cuando:** No quedan esos archivos ni paquetes y todo compila.
+**Done when:** Those files and packages are gone and everything builds.
 
-## Fase 2: Confianza
+## Phase 2: Confidence
 
-Para poder cambiar cosas sin romper otras.
+To be able to change things without breaking others.
 
-| Mejora | Prioridad | Tamaño |
+| Improvement | Priority | Size |
 |---|---|---|
-| Pruebas de pantalla en el repositorio | Alta | Mediano |
-| Recuperar contraseña | Alta | Mediano |
-| Revisión de estilo del código | Media | Chico |
-| Registros y errores | Media | Mediano |
+| Browser tests in the repository | High | Medium |
+| Password recovery | High | Medium |
+| Linting | Medium | Small |
+| Logging and error tracking | Medium | Medium |
 
-### Pruebas de pantalla en el repositorio
+### Browser tests in the repository
 
-Los bugs más graves (mover tarjetas, sesión, modo oscuro) estaban en la pantalla.
+The most serious bugs (moving cards, sessions, dark mode) were in the frontend, which has no automated tests.
 
-**Listo cuando:** CI prueba con Playwright: entrar, mover una tarjeta entre listas, ver el cambio en otro navegador, rol de invitado y modo oscuro.
+**Done when:** CI uses Playwright to test login, moving a card between lists, seeing the change in another browser, the viewer role and dark mode.
 
-### Recuperar contraseña
+### Password recovery
 
-Quien olvida su contraseña pierde la cuenta. Hay que elegir un servicio de correo.
+The link exists but does nothing, so anyone who forgets their password loses the account. An email service has to be chosen.
 
-**Listo cuando:** Llega un correo con un enlace de un solo uso que vence en una hora. Cambiar la contraseña cierra las demás sesiones.
+**Done when:** The user receives an email with a single-use link that expires in one hour. Changing the password closes all other sessions.
 
-### Revisión de estilo del código
+### Linting
 
-Hay variables y archivos sin uso que nadie detecta.
+CI calls lint, but it is not set up. There are unused variables and files that nothing detects.
 
-**Listo cuando:** `npm run lint` existe en las dos partes y corre en CI.
+**Done when:** `npm run lint` exists in both parts and runs in CI.
 
-### Registros y errores
+### Logging and error tracking
 
-Si algo falla en producción, no queda dónde buscar.
+There are only console messages. If something fails in production, there is nowhere to look.
 
-**Listo cuando:** Registros en JSON con un ID por petición, sin contraseñas ni tokens, y avisos de errores.
+**Done when:** Logs are JSON with an ID per request, without passwords or tokens, and errors trigger alerts.
 
-## Fase 3: Uso diario
+## Phase 3: Daily use
 
-Lo que más se nota al trabajar con Padz.
+What people notice most when working with Padz.
 
-| Mejora | Prioridad | Tamaño |
+| Improvement | Priority | Size |
 |---|---|---|
-| Comentarios y subtareas en vivo | Alta | Chico |
-| Renombrar y mover listas | Alta | Mediano |
-| Más notificaciones | Media | Mediano |
-| Archivar en lugar de borrar | Media | Mediano |
-| Uso en teléfono y con teclado | Media | Mediano |
+| Live comments and subtasks | High | Small |
+| Rename and move lists | High | Medium |
+| More notifications | Medium | Medium |
+| Archive instead of delete | Medium | Medium |
+| Phone and keyboard use | Medium | Medium |
 
-### Comentarios y subtareas en vivo
+### Live comments and subtasks
 
-El tablero sí se actualiza en vivo, pero el detalle no.
+The board updates live, but an open card does not.
 
-**Listo cuando:** Dos personas con la misma tarjeta abierta ven los comentarios y subtareas de la otra sin recargar.
+**Done when:** Two people with the same card open see each other's comments and subtasks without reloading.
 
-### Renombrar y mover listas
+### Rename and move lists
 
-Hoy hay que borrar una lista para corregir su nombre.
+The API already allows it; the interface is missing. Today, fixing a list's name means deleting the list.
 
-**Listo cuando:** El título se edita con un clic y las listas se arrastran.
+**Done when:** The title can be edited with a click and lists can be dragged.
 
-### Más notificaciones
+### More notifications
 
-Los comentarios, las invitaciones y los vencimientos pasan sin aviso.
+Only card assignments send one. Comments, invitations and due dates go unnoticed.
 
-**Listo cuando:** Hay avisos para comentarios en tus tarjetas, invitaciones a un tablero y vencimientos próximos. Al pulsarlos se abre la tarjeta.
+**Done when:** There are notifications for comments on your cards, board invitations and upcoming due dates. Clicking one opens the card.
 
-### Archivar en lugar de borrar
+### Archive instead of delete
 
-No hay forma de recuperar algo borrado por error.
+Deleting a list removes everything in it, and there is no way to recover it.
 
-**Listo cuando:** Listas y tarjetas se archivan y se pueden restaurar.
+**Done when:** Lists and cards are archived and can be restored.
 
-### Uso en teléfono y con teclado
+### Phone and keyboard use
 
-Los botones de editar y borrar están ocultos hasta pasar el ratón, algo que no existe en un teléfono.
+The edit and delete buttons stay hidden until the mouse passes over them, which does not happen on a phone.
 
-**Listo cuando:** Todas las acciones se pueden usar al tacto y con teclado.
+**Done when:** Every action works by touch and by keyboard.
 
-## Fase 4: Crecer
+## Phase 4: Growth
 
-Solo si Padz vuelve a tener usuarios.
+Only if Padz has users again.
 
-| Mejora | Prioridad | Tamaño |
+| Improvement | Priority | Size |
 |---|---|---|
-| Archivos en tarjetas | Media | Grande |
-| Historial de actividad | Media | Mediano |
-| Plantillas y copias | Baja | Mediano |
-| Varios servidores a la vez | Baja | Mediano |
+| Card attachments | Medium | Large |
+| Activity history | Medium | Medium |
+| Templates and copies | Low | Medium |
+| Several servers at once | Low | Medium |
 
-### Archivos en tarjetas
+### Card attachments
 
-Hoy la foto es una dirección web. Hay que decidir dónde guardar los archivos y su tamaño máximo.
+It would also allow uploading a profile picture, which today is a web address. Where to store files and their maximum size must be decided.
 
-**Listo cuando:** Se suben, se ven y se borran archivos, con los permisos del tablero.
+**Done when:** Files can be uploaded, viewed and deleted, following the board's permissions.
 
-### Historial de actividad
+### Activity history
 
-En un tablero compartido no se sabe quién movió o borró algo.
+On a shared board, nobody can tell who moved or deleted something.
 
-**Listo cuando:** Cada tarjeta muestra sus cambios.
+**Done when:** Each card shows its changes.
 
-### Plantillas y copias
+### Templates and copies
 
-Los proyectos parecidos se arman a mano cada vez.
+Similar projects are set up by hand every time.
 
-**Listo cuando:** Se puede copiar un tablero sin sus miembros.
+**Done when:** A board can be copied without its members.
 
-### Varios servidores a la vez
+### Several servers at once
 
-Socket.io guarda las salas en memoria. Con dos servidores, algunos usuarios no recibirían avisos.
+Socket.io keeps its rooms in memory. With two servers, some users would not receive live updates.
 
-**Listo cuando:** Los avisos llegan entre servidores mediante Redis.
+**Done when:** Updates travel between servers through Redis.
 
-## Fuera del plan
+## Out of scope
 
-- **Microservicios y Kubernetes:** estaban en el roadmap anterior. Con un solo servidor alcanza, y complicarían el mantenimiento.
-- **Cambiar de base de datos o de framework:** no resuelve ningún problema actual.
+- **Microservices and Kubernetes:** they were in the previous roadmap. A single server is enough, and they would make maintenance harder.
+- **Changing the database or framework:** it does not solve any current problem.
 
-## Cómo mantenerlo
+## Keeping it up to date
 
-Al terminar una mejora, quítala de aquí y del menú, y anótala en `CHANGELOG.md`.
+When an improvement is finished, remove it from here and from the menu, and record it in `CHANGELOG.md`.

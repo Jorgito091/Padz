@@ -1,22 +1,22 @@
-# TROUBLESHOOTING
+# Troubleshooting
 
-Problemas comunes y soluciones rápidas.
+Common problems and quick fixes.
 
-- Error: Can't reach database server at `localhost:5432`
-  - Asegúrate de que `docker-compose up -d` está corriendo y `db` está healthy.
-  - Verifica `DATABASE_URL` en `.env`.
+- **Can't reach database server at `localhost:5432`**
+  - Make sure `docker compose up -d` is running and `db` is healthy.
+  - Check `DATABASE_URL` in `.env`.
 
-- Error: Prisma table does not exist
-  - Ejecuta `npx prisma migrate deploy`. Evita `db push`: crea tablas sin dejar migración.
+- **Prisma table does not exist**
+  - Run `npx prisma migrate deploy`. Avoid `db push`: it creates tables without leaving a migration.
 
-- Registro o login responde 500
-  - Faltan migraciones: ejecuta `npx prisma migrate deploy`.
+- **Sign-up or login returns 500**
+  - Migrations are missing: run `npx prisma migrate deploy`.
 
-- `Define JWT_SECRET en el archivo .env de la raiz` al usar Docker
-  - Agrega `JWT_SECRET=...` al `.env` de la raíz (`openssl rand -hex 48` genera una).
+- **`Define JWT_SECRET en el archivo .env de la raiz` when using Docker**
+  - Add `JWT_SECRET=...` to the root `.env` (`openssl rand -hex 48` generates one).
 
-- Error 429
-  - Espera 15 minutos o ajusta `RATE_LIMIT_MAX` / `AUTH_RATE_LIMIT_MAX`.
+- **Error 429**
+  - Wait 15 minutes or adjust `RATE_LIMIT_MAX` / `AUTH_RATE_LIMIT_MAX`.
 
-- Error: Invalid credentials (login)
-  - Si estás usando seed_test_user.js, vuelve a ejecutar el seed o elimina el usuario y regístrate de nuevo.
+- **Invalid credentials (login)**
+  - If you use `seed_test_user.js`, run the seed again, or delete the user and sign up again.

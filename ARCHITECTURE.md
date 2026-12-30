@@ -1,89 +1,85 @@
-**ARCHITECTURE — Padz**
+# Architecture
 
-Última revisión: 2026-12-30
+Last reviewed: 2026-12-30
 
-Resumen
-------
-- Tipo: Monorepo con Backend monolítico y Frontend SPA
+## Summary
+
+- Type: monorepo with a monolithic backend and a single-page frontend
 - Backend: TypeScript, Express, Prisma, Socket.io
 - Frontend: React, Vite, Tailwind
-- DB: PostgreSQL (Prisma)
-- Orquestación: Docker Compose (dev) + GitHub Actions (CI)
+- Database: PostgreSQL (Prisma)
+- Orchestration: Docker Compose (development) and GitHub Actions (CI)
 
-Diagrama de alto nivel
-----------------------
+## High-level diagram
 
 ```mermaid
 flowchart TB
-  A[User Browser] -->|HTTP| F[Frontend (NGINX)]
-  A -->|WebSocket| B[Backend (Express + Socket.io)]
-  F -->|REST| B
-  B -->|SQL| D[(Postgres)]
+  A["User browser"] -->|HTTP| F["Frontend (NGINX)"]
+  A -->|REST and WebSocket| B["Backend (Express + Socket.io)"]
+  B -->|SQL| D[("Postgres")]
   subgraph CI
-    G[GitHub Actions]
+    G["GitHub Actions"]
   end
 ```
 
-Componentes y responsabilidades
---------------------------------
-- Front/: UI y cliente (Vite build → Nginx runtime). Consume API REST y WS.
-- Back/: API REST, WebSocket server, auth, business logic, Prisma client.
-- DB: Postgres, migraciones versionadas en `Back/prisma/migrations`.
-- CI: `.github/workflows/ci.yml` — build, generate prisma client, apply migrations, build front.
+## Components and responsibilities
 
-Flujos críticos
---------------
+- `Front/`: user interface (Vite build, served by Nginx). Uses the REST API and WebSocket.
+- `Back/`: REST API, WebSocket server, authentication, business logic and Prisma client.
+- Database: Postgres, with versioned migrations in `Back/prisma/migrations`.
+- CI: `.github/workflows/ci.yml` generates the Prisma client, applies migrations, builds both parts and runs the backend tests.
 
-- Autenticación: login → JWT access token (short) + refresh token (stored hashed in DB). Endpoints: `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout`, `/api/auth/register`, `/api/auth/profile`.
-- Realtime: Socket.io rooms by board and user. Backend emite eventos desde controladores usando `req.app.get('io')`.
+## Critical flows
 
-- Permisos: `Back/src/utils/boardAccess.ts` y `cardAccess.ts`. Toda ruta que reciba un ID debe usarlos.
-- Orden de tarjetas: `PUT /api/cards/reorder` guarda una lista completa en una transacción.
-- Detalle paso a paso: `MenuInteractivo/MenuFlujos.html`.
+- **Authentication:** login returns a short-lived JWT access token and a refresh token, stored hashed in the database. Endpoints: `/api/auth/login`, `/api/auth/refresh`, `/api/auth/logout`, `/api/auth/register`, `/api/auth/profile`.
+- **Real time:** Socket.io rooms per board and per user. Controllers emit events through `req.app.get('io')`.
+- **Permissions:** `Back/src/utils/boardAccess.ts` and `cardAccess.ts`. Every route that receives an ID must use them.
+- **Card order:** `PUT /api/cards/reorder` saves a whole list in one transaction.
+- Step-by-step detail (in Spanish): `MenuInteractivo/MenuFlujos.html`.
 
-Decisiones de diseño
----------------------
-- Monolito backend para simplicidad de desarrollo y despliegue (una única base de código y despliegue). Escalado vertical y, en futuro, separación por bounded contexts si necesidad de microservicios.
-- Prisma como ORM por migraciones tipo SQL-first y cliente tipado.
-- JWT + refresh token diseñado con rotación y revocación persistida en BD (modelo `RefreshToken`).
+## Design decisions
 
-Patrones observados
--------------------
-- Controllers + Routes: cada endpoint con su controller y rutas.
-- Centralized error handling: `AppError` + `errorHandler`.
-- Validation layer: Zod schemas + `validate` middleware.
-- Async wrapper: `catchAsync` util para callbacks async.
+- Monolithic backend, for simple development and deployment (one codebase, one deployment). It scales vertically and could be split by bounded contexts if microservices were ever needed.
+- Prisma as ORM, for its SQL migrations and typed client.
+- JWT plus refresh token, with rotation and revocation stored in the database (`RefreshToken` model).
 
-Puntos de integración
----------------------
-- `Front/src/services/api.ts` — axios configurado para consumir la API.
-- `Back/entrypoint.sh` — aplica migraciones al levantar en contenedor.
-- CI ejecuta `npx prisma migrate deploy` para aplicar migraciones en entornos.
+## Patterns
 
-Dependencias críticas
----------------------
-- Prisma — migraciones y cliente
-- PostgreSQL — base de datos principal
-- Socket.io — realtime
-- express-rate-limit / helmet — seguridad básica
+- Controllers and routes: each endpoint has its own controller and route.
+- Centralized error handling: `AppError` and `errorHandler`.
+- Validation layer: Zod schemas and the `validate` middleware.
+- Async wrapper: the `catchAsync` utility.
 
-Escalabilidad y límites
-----------------------
-- Actualmente monolito: escalar backend mediante réplicas y balanceador o migrar a microservicios.
-- Socket.io puede requerir sticky sessions o Redis adapter para escalado horizontal.
+## Integration points
 
-Notas y riesgos
----------------
-- El frontend no tiene tests automatizados; el backend tiene pruebas de integración en `Back/tests`.
-- Observabilidad limitada — no hay pino/sentry/metrics integrados.
-- Secrets en CI/compose deben moverse a secret managers.
+- `Front/src/services/api.ts`: axios client for the API.
+- `Back/entrypoint.sh`: applies migrations when the container starts.
+- CI runs `npx prisma migrate deploy` against its own database.
 
-Referencias a código
---------------------
-- Entry point backend: [Back/src/server.ts](Back/src/server.ts#L1)
+## Critical dependencies
+
+- Prisma: migrations and client
+- PostgreSQL: main database
+- Socket.io: real time
+- express-rate-limit and helmet: basic security
+
+## Scalability and limits
+
+- To scale the monolith, run backend replicas behind a load balancer or move to microservices.
+- Scaling Socket.io horizontally may need sticky sessions or a Redis adapter.
+
+## Notes and risks
+
+- The frontend has no automated tests; the backend has integration tests in `Back/tests`.
+- Observability is limited: there is no pino, Sentry or metrics.
+- Secrets in CI and Compose should move to a secret manager.
+
+## Code references
+
+- Backend entry point: [Back/src/server.ts](Back/src/server.ts#L1)
 - Auth controller: [Back/src/controllers/authController.ts](Back/src/controllers/authController.ts#L1)
 - Prisma schema: [Back/prisma/schema.prisma](Back/prisma/schema.prisma#L1)
 
-TODO / verificación
--------------------
-- Añadir diagramas de despliegue (Kubernetes / cloud) si se pretende producción.
+## To do
+
+- Add deployment diagrams (Kubernetes or cloud) if Padz goes to production.

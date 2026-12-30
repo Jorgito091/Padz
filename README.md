@@ -2,7 +2,7 @@
 
 Collaborative Trello-style boards: lists, cards, labels, subtasks, comments and live updates.
 
-**To understand the system, open [`MenuInteractivo/index.html`](MenuInteractivo/index.html) in your browser.** It covers usage, internal flows, the API, the data model, operations, fixed bugs and the roadmap. The interactive menus and the documents linked below are in Spanish.
+**To understand the system, open [`MenuInteractivo/index.html`](MenuInteractivo/index.html) in your browser.** It covers usage, internal flows, the API, the data model, operations, fixed bugs and the roadmap. The interactive menus are in Spanish; the documents linked below are in English.
 
 ## Features
 

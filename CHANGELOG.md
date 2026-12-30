@@ -1,22 +1,25 @@
-# CHANGELOG
+# Changelog
 
-Se mantiene histórico de cambios y releases.
+History of changes and releases.
 
 ## [Unreleased]
 
-### 2026-12-30: corrección de bugs
-El detalle de cada uno está en `MenuInteractivo/MenuBugs.html`.
-- Migraciones: tabla `RefreshToken` (faltaba) y `BoardOrder` (orden por usuario).
-- Seguridad: control de acceso en búsqueda, comentarios, etiquetas, miembros y orden; `JWT_SECRET` obligatorio en producción.
-- Sesión: se renueva sola en el cliente.
-- Tablero: mover tarjetas entre listas se guarda; cambios en vivo; listas vacías aceptan tarjetas.
-- API nueva: `PUT /api/cards/reorder`, `DELETE /api/notifications`.
-- **Requiere** definir `JWT_SECRET`, aplicar migraciones y publicar API y pantalla juntas.
-- Documentación: menús interactivos y README corregido.
-- Repositorio: `.env`, `Back/prisma/dev.db` y `Back/dist` dejan de versionarse. Respalda tu `.env` antes de actualizar.
-- README en inglés y roadmap nuevo, con menú interactivo.
+### 2026-12-30: bug fixes
 
-### Anterior
-- Documentación técnica inicial añadida.
- - Añadido endpoint `GET /api/cards/search` y UI `/search` para búsqueda avanzada por etiquetas, asignados y texto.
-- Checklists (subtareas) en tarjetas: API `/api/checklists`, UI en detalle de tarjeta y progreso en la vista del tablero.
+Each fix is explained (in Spanish) in `MenuInteractivo/MenuBugs.html`.
+
+- Migrations: `RefreshToken` table (it was missing) and `BoardOrder` (order per user).
+- Security: access control on search, comments, labels, members and ordering; `JWT_SECRET` is required in production.
+- Session: the client renews it automatically.
+- Board: moving cards between lists is saved, changes appear live, and empty lists accept cards.
+- New API endpoints: `PUT /api/cards/reorder`, `DELETE /api/notifications`.
+- **Required:** set `JWT_SECRET`, apply the migrations, and deploy the API and the web app together.
+- Documentation: interactive menus, corrected README, and a new roadmap with its own interactive menu.
+- Repository: `.env`, `Back/prisma/dev.db` and `Back/dist` are no longer tracked. Back up your `.env` before updating.
+- All Markdown documents are now in English.
+
+### Earlier
+
+- Added the initial technical documentation.
+- Added the `GET /api/cards/search` endpoint and the `/search` page, for advanced search by labels, assignees and text.
+- Card checklists (subtasks): `/api/checklists` API, editing in the card detail and progress on the board.

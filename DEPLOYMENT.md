@@ -1,61 +1,66 @@
-# DEPLOYMENT — Padz
+# Deployment
 
-Última revisión: 2026-12-30
+Last reviewed: 2026-12-30
 
-Despliegue local (development)
--------------------------------
-Requisitos: Docker, Docker Compose
+## Local deployment (development)
+
+Requirements: Docker and Docker Compose.
 
 ```bash
-# Desde la raíz del repo, con JWT_SECRET definido en .env
+# From the repository root, with JWT_SECRET set in .env
 docker compose up -d --build
+```
 
-# Backend (dev sin contenedor)
+Without containers:
+
+```bash
+# Backend
 cd Back
 npm install
-# crear .env con DATABASE_URL y JWT_SECRET
+# create .env with DATABASE_URL and JWT_SECRET
 npx prisma migrate dev
 npm run dev
+```
 
-# Frontend (dev)
+```bash
+# Frontend
 cd Front
 npm install
 npm run dev
 ```
 
-Despliegue de producción (sugerido)
----------------------------------
-Se recomienda usar infraestructura gestionada (ECS / EKS / GKE / Azure AKS) y servicios gestionados para Postgres.
+## Production deployment (suggested)
 
-Opciones:
-- Contenedores + Load Balancer + Autoscaling
-- Usar RDS / Cloud SQL para Postgres con backups automáticos
-- Usar Secret Manager para `JWT_SECRET` y DB credentials
+Managed infrastructure (ECS, EKS, GKE or Azure AKS) and a managed Postgres service are recommended.
 
-Dockerfile notas
------------------
-- `Back/Dockerfile` es multi-stage: build en node:22, runtime node:22 y ejecuta `entrypoint.sh`.
-- `entrypoint.sh` ejecuta `npx prisma migrate deploy` antes de arrancar.
+- Containers with a load balancer and autoscaling
+- RDS or Cloud SQL for Postgres, with automatic backups
+- A secret manager for `JWT_SECRET` and the database credentials
 
-CI/CD
------
-- `.github/workflows/ci.yml` construye Back y Front, genera cliente Prisma y ejecuta `npx prisma migrate deploy` en runner.
-- Recomendación: separar pipeline de build/canary/deploy y usar `migrate deploy` solo en entorno controlado con backups.
+## Dockerfile notes
 
-Rollback
---------
-- Mantener snapshots/backups de la DB antes de aplicar migraciones en producción.
-- Strategy: blue/green o canary deploy para backend, asegurando compatibilidad con schema previo (backward compatible migrations).
+- `Back/Dockerfile` is multi-stage: it builds and runs on node:22, and starts `entrypoint.sh`.
+- `entrypoint.sh` runs `npx prisma migrate deploy` before starting the app.
 
-Checklist pre-deploy (resumen)
------------------------------
-- Backup DB
-- Ejecutar `prisma migrate status` contra target
-- Verificar secrets en Secret Manager
-- Ejecutar smoke tests
+## CI/CD
 
-Referencias
-----------
+- `.github/workflows/ci.yml` builds the backend and frontend, generates the Prisma client and runs `npx prisma migrate deploy` on the runner.
+- Recommendation: separate the build, canary and deploy pipelines, and use `migrate deploy` only in controlled environments with backups.
+
+## Rollback
+
+- Keep database snapshots or backups from before applying migrations in production.
+- Strategy: blue/green or canary deployment for the backend, with migrations compatible with the previous schema.
+
+## Pre-deploy checklist (summary)
+
+- Back up the database
+- Run `prisma migrate status` against the target
+- Check the secrets in the secret manager
+- Run smoke tests
+
+## References
+
 - Docker Compose: `docker-compose.yml`
 - Backend Dockerfile: `Back/Dockerfile`
 - Entrypoint: `Back/entrypoint.sh`

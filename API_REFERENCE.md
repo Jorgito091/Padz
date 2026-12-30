@@ -1,155 +1,146 @@
-# API_REFERENCE — Padz API
+# API reference
 
-Última revisión: 2026-12-30
+Last reviewed: 2026-12-30
 
-Prefacio
--------
-Los endpoints listados reflejan las rutas definidas en `Back/src/routes/` y los controladores en `Back/src/controllers/`.
+The endpoints listed here match the routes in `Back/src/routes/` and the controllers in `Back/src/controllers/`.
 
-## 📚 Contexto del Proyecto
+Base URL (development): http://localhost:4000/api
 
-- **Objetivo**: Padz es una aplicación colaborativa tipo Trello que permite gestionar tableros, listas y tarjetas con notificaciones en tiempo real.
-- **Motivación**: Necesidad de una solución auto‑hosteada, segura y extensible sin depender de SaaS externos.
-- **Tecnologías clave**: Backend Express 5 + TypeScript + Prisma, Frontend React 18 + Vite + TailwindCSS, PostgreSQL, Socket.io, JWT.
-- **Riesgos principales**: desalineación de ramas `dev`/`main`, exposición accidental de secretos, migraciones de base de datos sin backups.
+## Project context
 
-Base URL (desarrollo): http://localhost:4000/api
+- **Goal:** Padz is a collaborative Trello-style app for managing boards, lists and cards with real-time notifications.
+- **Motivation:** a self-hosted, secure and extensible solution that does not depend on external SaaS.
+- **Key technologies:** Express 5, TypeScript and Prisma on the backend; React 18, Vite and TailwindCSS on the frontend; PostgreSQL, Socket.io and JWT.
+- **Main risks:** the `dev` and `main` branches drifting apart, accidental exposure of secrets, and database migrations without backups.
 
-Autenticación
--------------
-- El sistema usa JWT para `accessToken` y refresh tokens rotativos almacenados en la BD.
-- Añadir cabecera: `Authorization: Bearer <accessToken>` para endpoints protegidos.
+## Authentication
 
-Endpoints principales
----------------------
+- The system uses a JWT as `accessToken`, plus rotating refresh tokens stored in the database.
+- Protected endpoints need the header `Authorization: Bearer <accessToken>`.
 
-**Auth**
+## Endpoints
+
+### Auth
 
 - POST `/api/auth/register`
   - Body: `{ email, password, name }`
-  - Validaciones: `password` mínimo 8 chars, must include upper/lower/digit/special
+  - Validation: `password` needs at least 8 characters, with uppercase, lowercase, a digit and a special character
   - Response: `{ user, accessToken, refreshToken }` (201)
-
 - POST `/api/auth/login`
   - Body: `{ email, password }`
   - Response: `{ user, accessToken, refreshToken }`
-
 - POST `/api/auth/refresh`
   - Body: `{ refreshToken }`
-  - Response: `{ accessToken, refreshToken }` (rotación)
-
+  - Response: `{ accessToken, refreshToken }` (rotation: each refresh token works once)
 - POST `/api/auth/logout`
   - Body: `{ refreshToken }`
   - Response: 204
-
-- PUT `/api/auth/profile`
-  - Protected
+- PUT `/api/auth/profile` (protected)
   - Body: `{ name?, avatar? }`
   - Response: `{ user }`
 
-**Boards** (protected)
+### Boards (protected)
 
-- GET `/api/boards` — propios y compartidos, en el orden de cada usuario
-- POST `/api/boards` — crear
-- GET `/api/boards/:id` — tablero completo
-- PUT `/api/boards/:id` — actualizar (solo dueño)
-- DELETE `/api/boards/:id` — eliminar (dueño) o salir (miembro)
-- PATCH `/api/boards/:id/star` — poner o quitar estrella
-- PUT `/api/boards/reorder` — `{ boardIds: [{ id, order }] }`, orden personal
+- GET `/api/boards`: owned and shared boards, in each user's own order
+- POST `/api/boards`: create
+- GET `/api/boards/:id`: full board
+- PUT `/api/boards/:id`: update (owner only)
+- DELETE `/api/boards/:id`: delete (owner) or leave (member)
+- PATCH `/api/boards/:id/star`: add or remove the star
+- PUT `/api/boards/reorder`: `{ boardIds: [{ id, order }] }`, personal order
 
-**Advanced Search**
+### Lists (protected)
 
-- GET `/api/cards/search` — búsqueda avanzada de tarjetas
-  - Query params:
-    - `q` (string, optional): texto libre para buscar en `title` o `description` (insensitive).
-    - `labelIds` (string, optional): lista de `labelId` separados por comas (ej. `id1,id2`).
-    - `assignedTo` (uuid, optional): filtrar tarjetas asignadas a `userId`.
-    - `boardId` (uuid, optional): filtrar por `boardId` (se usa para limitar a un tablero).
-    - `isDone` (string, optional): `true` o `false` para filtrar estado completado.
-    - `page` (int, optional) y `limit` (int, optional): paginación.
-  - Response: `{ data: Card[], meta: { total, page, limit } }`.
-  - Ejemplo (curl):
+- GET `/api/lists?boardId=`: lists of a board
+- POST `/api/lists`: create
+- PUT `/api/lists/:id`: update
+- DELETE `/api/lists/:id`: delete
+
+### Cards (protected)
+
+- POST `/api/cards`: create
+- PUT `/api/cards/:id`: update
+- PUT `/api/cards/reorder`: `{ listId, cardIds }`, contents and order of a list (204)
+- DELETE `/api/cards/:id`: delete
+- POST `/api/cards/assign`: assign a user to a card
+- DELETE `/api/cards/unassign/:cardId/:userId`: unassign
+
+### Advanced search (protected)
+
+- GET `/api/cards/search`: only returns cards from boards the user belongs to
+  - Query params, all optional:
+    - `q` (string): text to find in `title` or `description`, case-insensitive
+    - `labelIds` (string): comma-separated `labelId` values, e.g. `id1,id2`
+    - `assignedTo` (uuid): cards assigned to that `userId`
+    - `boardId` (uuid): limit to one board
+    - `isDone` (string): `true` or `false`
+    - `page` (int) and `limit` (int): pagination
+  - Response: `{ data: Card[], meta: { total, page, limit } }`
 
 ```bash
 curl -G "http://localhost:4000/api/cards/search" \
   --data-urlencode "q=bug" \
-  --data-urlencode "labelIds=1111-2222-3333,4444-5555-6666" \
-  --data-urlencode "boardId=aaaa-bbbb-cccc" \
+  --data-urlencode "labelIds=<labelId>,<labelId>" \
+  --data-urlencode "boardId=<boardId>" \
   -H "Authorization: Bearer <accessToken>"
 ```
 
-Solo devuelve tarjetas de tableros a los que pertenece el usuario.
+### Comments (protected)
 
-**Lists** (protected)
+- POST `/api/comments`: create, `{ cardId, text }`
+- GET `/api/comments/:cardId`: list
+- DELETE `/api/comments/:id`: delete
 
-- GET `/api/lists` — query por `boardId` en query
-- POST `/api/lists` — crear list
-- PUT `/api/lists/:id` — actualizar
-- DELETE `/api/lists/:id` — eliminar
+### Labels (protected)
 
-**Cards** (protected)
+- GET `/api/labels/board/:boardId`: labels of a board
+- POST `/api/labels`: create
+- DELETE `/api/labels/:id`: delete
+- POST `/api/labels/assign`: add a label to a card
+- DELETE `/api/labels/unassign/:cardId/:labelId`: remove a label from a card
 
-- POST `/api/cards` — crear carta
-- PUT `/api/cards/:id` — actualizar
-- PUT `/api/cards/reorder` — `{ listId, cardIds }`, contenido y orden de una lista (204)
-- DELETE `/api/cards/:id` — eliminar
-- POST `/api/cards/assign` — asignar usuario a carta
-- DELETE `/api/cards/unassign/:cardId/:userId` — desasignar
+### Members (protected)
 
-**Comments** (protected)
+- POST `/api/members`: add a member to a board
+- GET `/api/members/:boardId`: list members
+- PATCH `/api/members/role`: change a role
+- DELETE `/api/members/:boardId/:userId`: remove a member
 
-- POST `/api/comments` — crear comment `{ cardId, text }`
-- GET `/api/comments/:cardId` — listar
-- DELETE `/api/comments/:id` — eliminar
+### Notifications (protected)
 
-**Labels** (protected)
+- GET `/api/notifications`: list
+- PUT `/api/notifications/:id/read`: mark as read
+- DELETE `/api/notifications/:id`: delete
+- DELETE `/api/notifications`: delete all of your own
 
-- GET `/api/labels/board/:boardId` — labels del board
-- POST `/api/labels` — crear
-- DELETE `/api/labels/:id`
-- POST `/api/labels/assign` — asignar label a card
-- DELETE `/api/labels/unassign/:cardId/:labelId`
-
-**Members** (protected)
-
-- POST `/api/members` — añadir miembro a board
-- GET `/api/members/:boardId` — listar miembros
-- PATCH `/api/members/role` — cambiar rol
-- DELETE `/api/members/:boardId/:userId` — remover miembro
-
-**Notifications** (protected)
-
-- GET `/api/notifications` — listar
-- PUT `/api/notifications/:id/read` — marcar leído
-- DELETE `/api/notifications/:id` — eliminar
-- DELETE `/api/notifications` — eliminar todas las propias
-
-**Checklists** (protected)
+### Checklists (protected)
 
 - GET `/api/checklists/card/:cardId`
-- POST `/api/checklists` — `{ cardId, title? }`
+- POST `/api/checklists`: `{ cardId, title? }`
 - PUT / DELETE `/api/checklists/:id`
-- POST `/api/checklists/items` — `{ checklistId, title }`
+- POST `/api/checklists/items`: `{ checklistId, title }`
 - PUT / DELETE `/api/checklists/items/:id`
 
-Errores frecuentes
-------------------
-- 400 Bad Request — validación Zod fallida
-- 401 Unauthorized — token faltante/expirado
-- 403 Forbidden — permisos insuficientes
-- 404 Not Found — recurso no existe o no pertenece al tablero
-- 409 Conflict — ya existe (etiqueta repetida, usuario ya asignado)
-- 429 Too Many Requests — límite de peticiones
+## Common errors
 
-Ejemplo: login (curl)
----------------------
+| Code | Meaning |
+|---|---|
+| 400 Bad Request | Zod validation failed |
+| 401 Unauthorized | Missing or expired token |
+| 403 Forbidden | Insufficient permissions |
+| 404 Not Found | The resource does not exist or does not belong to the board |
+| 409 Conflict | Already exists (duplicate label, user already assigned) |
+| 429 Too Many Requests | Rate limit reached |
+
+## Example: login
+
 ```bash
 curl -X POST http://localhost:4000/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"test@example.com","password":"Abc!1234"}'
 ```
 
-Notas
------
-- Validaciones Zod en `Back/src/validation/`.
-- Autorización basada en `userId` provisto por `authenticate` middleware.
+## Notes
+
+- Zod schemas are in `Back/src/validation/`.
+- Authorization relies on the `userId` set by the `authenticate` middleware.
