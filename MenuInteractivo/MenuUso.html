@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uso de Padz | Padz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<script>
+const MENU = {
+  color: "#0ea5e9",
+  titulo: "Uso de Padz",
+  intro: "Qué puede hacer cada persona y dónde está cada cosa.",
+  listas: [
+    {
+      nombre: "Empezar",
+      tarjetas: [
+        {
+          id: "cuenta",
+          titulo: "Crear cuenta y entrar",
+          resumen: "Correo, nombre y contraseña.",
+          detalle: `
+<p>En <b>Regístrate gratis</b> se piden nombre, correo y contraseña. La contraseña necesita 8 caracteres o más, con mayúscula, minúscula, número y un símbolo.</p><p>La sesión se renueva sola mientras se use la aplicación. Vence tras 30 días sin entrar.</p><h3>Pendiente</h3><p>El enlace <b>¿Olvidaste tu contraseña?</b> todavía no hace nada: no existe la recuperación por correo.</p>
+`,
+        },
+        {
+          id: "perfil",
+          titulo: "Perfil y tema",
+          resumen: "Nombre, foto y modo claro u oscuro.",
+          detalle: `
+<p>Se abre con el círculo de arriba a la derecha. La foto se indica con la dirección de una imagen y puede quedar vacía.</p><p>El tema se aplica al guardar. Los tableros conservan su color en los dos temas.</p>
+`,
+        },
+        {
+          id: "roles",
+          titulo: "Qué puede hacer cada rol",
+          resumen: "Dueño, colaborador e invitado.",
+          detalle: `
+<table><tr><th>Acción</th><th>Dueño</th><th>Colaborador</th><th>Invitado</th></tr><tr><td>Ver el tablero</td><td>Sí</td><td>Sí</td><td>Sí</td></tr><tr><td>Comentar</td><td>Sí</td><td>Sí</td><td>Sí</td></tr><tr><td>Crear, editar y mover tarjetas y listas</td><td>Sí</td><td>Sí</td><td>No</td></tr><tr><td>Etiquetas, asignaciones y subtareas</td><td>Sí</td><td>Sí</td><td>No</td></tr><tr><td>Cambiar título, descripción o color</td><td>Sí</td><td>No</td><td>No</td></tr><tr><td>Invitar, quitar y cambiar roles</td><td>Sí</td><td>No</td><td>No</td></tr><tr><td>Borrar comentarios ajenos</td><td>Sí</td><td>No</td><td>No</td></tr><tr><td>Eliminar el tablero</td><td>Sí</td><td>No, solo salir</td><td>No, solo salir</td></tr></table>
+`,
+        },
+      ],
+    },
+    {
+      nombre: "Tableros",
+      tarjetas: [
+        {
+          id: "tableros",
+          titulo: "Crear y ordenar tableros",
+          resumen: "Color, estrella y orden personal.",
+          detalle: `
+<ul><li><b>Crear Tablero</b> pide título, descripción y color.</li><li>La estrella manda el tablero a <b>Destacados</b>.</li><li>Se ordenan arrastrándolos. El orden y la estrella son de cada persona: no cambian lo que ven los demás.</li><li>El lápiz y el bote de basura aparecen al pasar el cursor.</li></ul>
+`,
+        },
+        {
+          id: "miembros",
+          titulo: "Invitar gente",
+          resumen: "La persona ya debe tener cuenta.",
+          detalle: `
+<ol><li>Abre el tablero y pulsa el botón <b>+</b> junto a los círculos de miembros.</li><li>Escribe el correo con el que esa persona se registró.</li><li>Elige colaborador o invitado.</li></ol><p>Al quitar a alguien, también se le quitan las tarjetas que tenía asignadas en ese tablero.</p>
+`,
+        },
+      ],
+    },
+    {
+      nombre: "Tarjetas",
+      tarjetas: [
+        {
+          id: "mover",
+          titulo: "Crear y mover tarjetas",
+          resumen: "Arrastrar dentro de una lista o a otra.",
+          detalle: `
+<p><b>Añadir tarjeta</b> la pone al final de la lista. Enter guarda; Mayús + Enter hace un salto de línea.</p><p>Para moverla, arrástrala. Si la sueltas fuera de las listas, regresa a su lugar.</p>
+`,
+        },
+        {
+          id: "detalle",
+          titulo: "Detalle de la tarjeta",
+          resumen: "Cada campo se guarda al salir de él.",
+          detalle: `
+<p>No hay botón de guardar: el título, la descripción y el vencimiento se guardan cuando pasas a otro campo. <b>Listo</b> solo cierra.</p><h3>Vencimiento en el tablero</h3><ul><li>Rojo: ya venció.</li><li>Ámbar: vence en menos de 24 horas.</li><li>Gris: falta más, o la tarjeta está terminada.</li></ul>
+`,
+        },
+        {
+          id: "subtareas",
+          titulo: "Subtareas",
+          resumen: "Listas de pasos con avance.",
+          detalle: `
+<p>Una tarjeta puede tener varias listas de subtareas. El tablero muestra el total, por ejemplo <b>2/5</b>.</p><p><b>Editar</b> permite renombrar, quitar y añadir, y guarda todo junto.</p>
+`,
+        },
+      ],
+    },
+    {
+      nombre: "Encontrar y enterarse",
+      tarjetas: [
+        {
+          id: "buscar",
+          titulo: "Búsqueda avanzada",
+          resumen: "La lupa de la barra superior.",
+          detalle: `
+<p>Filtra por texto, tablero, persona asignada, etiqueta y estado. Las etiquetas y personas aparecen después de elegir un tablero.</p><p>Al pulsar un resultado se abre su tarjeta. Solo aparecen tarjetas de tableros a los que perteneces.</p>
+`,
+        },
+        {
+          id: "avisos",
+          titulo: "Notificaciones",
+          resumen: "Llegan cuando te asignan una tarjeta.",
+          detalle: `
+<p>La campana muestra cuántas hay sin leer. Se pueden marcar como leídas, eliminar una por una o usar <b>Limpiar todo</b>.</p><p>Asignarte una tarjeta a ti mismo no genera aviso.</p>
+`,
+        },
+      ],
+    },
+  ],
+};
+</script>
+<script src="menu.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flujos por dentro | Padz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<script>
+const MENU = {
+  color: "#10b981",
+  titulo: "Flujos por dentro",
+  intro: "Qué hace cada parte del código, paso a paso.",
+  listas: [
+    {
+      nombre: "Sesión",
+      tarjetas: [
+        {
+          id: "entrar",
+          titulo: "Entrar",
+          resumen: "Dos tokens: uno corto y uno largo.",
+          detalle: `
+<ol><li><code>LoginPage</code> llama a <code>POST /auth/login</code>.</li><li>El servidor compara la contraseña con bcrypt.</li><li>Responde un <b>token de acceso</b> (JWT, 15 minutos) y un <b>token de renovación</b> (30 días). En la base solo se guarda el hash del segundo.</li><li><code>session.ts</code> los guarda en <code>localStorage</code> y se abre el socket.</li></ol><h3>Archivos</h3><p><code>Front/src/context/AuthContext.tsx</code>, <code>Front/src/services/session.ts</code>, <code>Back/src/controllers/authController.ts</code></p>
+`,
+        },
+        {
+          id: "renovar",
+          titulo: "Renovar la sesión",
+          resumen: "Ocurre sola cuando el token corto vence.",
+          detalle: `
+<ol><li>Una petición recibe 401.</li><li>El interceptor de <code>api.ts</code> llama a <code>POST /auth/refresh</code>.</li><li>El servidor anula el token usado y entrega un par nuevo.</li><li>La petición original se repite.</li></ol><h3>Dos cuidados</h3><ul><li>Cada token de renovación sirve <b>una sola vez</b>. Las peticiones simultáneas comparten la misma renovación, y las pestañas se turnan con <code>navigator.locks</code>.</li><li>Un fallo de red no cierra la sesión. Solo la cierra que el servidor rechace el token.</li></ul>
+`,
+        },
+      ],
+    },
+    {
+      nombre: "Tablero",
+      tarjetas: [
+        {
+          id: "abrir",
+          titulo: "Abrir un tablero",
+          resumen: "Primero una vista previa, luego el detalle.",
+          detalle: `
+<ol><li><code>openBoard</code> muestra lo que ya se conocía del tablero.</li><li>Pide <code>GET /boards/:id</code>, que trae listas, tarjetas, etiquetas y miembros.</li><li>Entra a la sala del tablero en el socket.</li></ol><p>Si se abre otro tablero antes de que llegue la respuesta, la respuesta vieja se descarta.</p>
+`,
+        },
+        {
+          id: "arrastrar",
+          titulo: "Mover una tarjeta",
+          resumen: "Una sola petición guarda la lista completa.",
+          detalle: `
+<ol><li><code>handleDragStart</code> guarda una copia de las listas.</li><li><code>handleDragOver</code> pasa la tarjeta a la lista bajo el cursor, solo en pantalla.</li><li><code>handleDragEnd</code> calcula la posición final y la compara con la copia. Si nada cambió, no guarda.</li><li>Envía <code>PUT /cards/reorder</code> con la lista y sus tarjetas en orden.</li><li>El servidor guarda todo en una transacción.</li></ol><p>Al cancelar se restaura la copia. Si el guardado falla, se vuelve a pedir el tablero.</p><h3>Archivo</h3><p><code>Front/src/hooks/useBoardData.ts</code></p>
+`,
+        },
+        {
+          id: "vivo",
+          titulo: "Cambios en vivo",
+          resumen: "El aviso dice que algo cambió, no qué cambió.",
+          detalle: `
+<ol><li>Quien edita llama a la API.</li><li>El servidor emite <code>board-updated</code> a la sala del tablero.</li><li>Cada navegador vuelve a pedir el tablero, sin mostrar la carga.</li></ol><p>Si llega un aviso mientras arrastras o se está guardando un movimiento, se aplica al terminar. Tras una reconexión se vuelve a entrar a la sala y se pide el tablero.</p><h3>Lo que no se actualiza en vivo</h3><p>Los comentarios y las subtareas de una tarjeta que ya está abierta. Se ven al volver a abrirla.</p>
+`,
+        },
+      ],
+    },
+    {
+      nombre: "Seguridad",
+      tarjetas: [
+        {
+          id: "permisos",
+          titulo: "Cómo se revisa un permiso",
+          resumen: "Dos funciones para tableros y dos para tarjetas.",
+          detalle: `
+<table><tr><th>Función</th><th>Exige</th></tr><tr><td><code>getBoardWithAccess</code></td><td>Pertenecer al tablero</td></tr><tr><td><code>assertCanEditBoard</code></td><td>Ser dueño o colaborador</td></tr><tr><td><code>getCardWithBoardAccess</code></td><td>Pertenecer al tablero de la tarjeta</td></tr><tr><td><code>assertCanEditCard</code></td><td>Poder editar ese tablero</td></tr></table><p>Una ruta nueva que reciba un ID debe llamar a una de ellas antes de leer o escribir. Esconder el botón en la pantalla no protege nada.</p><h3>Archivos</h3><p><code>Back/src/utils/boardAccess.ts</code>, <code>Back/src/utils/cardAccess.ts</code></p>
+`,
+        },
+        {
+          id: "peticion",
+          titulo: "Camino de una petición",
+          resumen: "De la ruta a la respuesta.",
+          detalle: `
+<ol><li>CORS y límite de peticiones (<code>server.ts</code>).</li><li><code>authenticate</code> lee el token y pone <code>req.userId</code>.</li><li><code>validate</code> revisa los datos con Zod.</li><li>El controlador revisa el permiso y usa Prisma.</li><li>Emite el aviso en vivo, si aplica.</li><li><code>errorHandler</code> convierte los errores en respuestas.</li></ol>
+`,
+        },
+      ],
+    },
+    {
+      nombre: "Avisos",
+      tarjetas: [
+        {
+          id: "asignar",
+          titulo: "Asignar a una persona",
+          resumen: "Guarda, crea el aviso y lo envía.",
+          detalle: `
+<ol><li><code>POST /cards/assign</code> comprueba que la persona pertenezca al tablero.</li><li>Guarda la asignación.</li><li>Si no es uno mismo, crea la notificación.</li><li>La envía a la sala personal de esa persona, a la que su socket entra al conectarse.</li></ol>
+`,
+        },
+      ],
+    },
+  ],
+};
+</script>
+<script src="menu.js"></script>
+</body>
+</html>

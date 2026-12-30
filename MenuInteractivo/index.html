@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo funciona Padz | Padz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<script>
+const MENU = {
+  color: "#f97316",
+  titulo: "Cómo funciona Padz",
+  intro: "Cada menú es un tablero. Abre una tarjeta para leer el tema, o filtra por palabra.",
+  listas: [
+    {
+      nombre: "Usar Padz",
+      tarjetas: [
+        { titulo: "Uso", resumen: "Qué puede hacer cada persona y cómo se hace.", enlace: "MenuUso.html" },
+      ],
+    },
+    {
+      nombre: "Entender el sistema",
+      tarjetas: [
+        { titulo: "Flujos", resumen: "Qué pasa por dentro al entrar, mover una tarjeta o buscar.", enlace: "MenuFlujos.html" },
+        { titulo: "API", resumen: "Todas las rutas, quién puede llamarlas y qué responden.", enlace: "MenuApi.html" },
+        { titulo: "Datos", resumen: "Las tablas, cómo se relacionan y qué se borra con qué.", enlace: "MenuDatos.html" },
+      ],
+    },
+    {
+      nombre: "Mantenerlo",
+      tarjetas: [
+        { titulo: "Operación", resumen: "Instalar, configurar, probar y publicar.", enlace: "MenuOperacion.html" },
+        { titulo: "Bugs corregidos", resumen: "Qué fallaba, por qué y cómo quedó.", enlace: "MenuBugs.html" },
+      ],
+    },
+  ],
+};
+</script>
+<script src="menu.js"></script>
+</body>
+</html>

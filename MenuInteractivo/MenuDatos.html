@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datos de Padz | Padz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<script>
+const MENU = {
+  color: "#f43f5e",
+  titulo: "Datos de Padz",
+  intro: "PostgreSQL con Prisma. El esquema está en Back/prisma/schema.prisma.",
+  listas: [
+    {
+      nombre: "Personas",
+      tarjetas: [
+        {
+          id: "user",
+          titulo: "User",
+          resumen: "Cuenta de cada persona.",
+          detalle: `
+<table><tr><th>Campo</th><th>Qué guarda</th></tr><tr><td><code>email</code></td><td>Único</td></tr><tr><td><code>password</code></td><td>Hash de bcrypt, nunca el texto</td></tr><tr><td><code>name, avatar</code></td><td>Perfil. El avatar es una dirección de imagen</td></tr></table>
+`,
+        },
+        {
+          id: "refresh",
+          titulo: "RefreshToken",
+          resumen: "Sesiones que se pueden renovar.",
+          detalle: `
+<table><tr><th>Campo</th><th>Qué guarda</th></tr><tr><td><code>tokenHash</code></td><td>SHA-256 del token</td></tr><tr><td><code>revoked</code></td><td>Verdadero cuando ya se usó o se cerró la sesión</td></tr><tr><td><code>expiresAt</code></td><td>30 días después de crearse</td></tr></table><p>Las filas vencidas no se borran solas. Conviene una limpieza periódica.</p>
+`,
+        },
+        {
+          id: "notification",
+          titulo: "Notification",
+          resumen: "Avisos personales.",
+          detalle: `
+<table><tr><th>Campo</th><th>Qué guarda</th></tr><tr><td><code>type</code></td><td>Hoy solo <code>CARD_ASSIGNED</code></td></tr><tr><td><code>payload</code></td><td>Tarjeta, tablero y quién asignó</td></tr><tr><td><code>read</code></td><td>Si ya se leyó</td></tr></table>
+`,
+        },
+      ],
+    },
+    {
+      nombre: "Tableros",
+      tarjetas: [
+        {
+          id: "board",
+          titulo: "Board",
+          resumen: "El tablero y su dueño.",
+          detalle: `
+<table><tr><th>Campo</th><th>Qué guarda</th></tr><tr><td><code>ownerId</code></td><td>Dueño. No aparece en BoardMember</td></tr><tr><td><code>bgColor, bgImage</code></td><td>Apariencia. La pantalla solo usa el color</td></tr><tr><td><code>order</code></td><td>Orden antiguo, común a todos. Se usa si la persona no ha ordenado</td></tr></table>
+`,
+        },
+        {
+          id: "member",
+          titulo: "BoardMember",
+          resumen: "Quién más entra y con qué rol.",
+          detalle: `
+<table><tr><th>Campo</th><th>Qué guarda</th></tr><tr><td><code>role</code></td><td><code>MEMBER</code> edita, <code>VIEWER</code> solo ve y comenta</td></tr><tr><td><code>userId, boardId</code></td><td>Pareja única</td></tr></table>
+`,
+        },
+        {
+          id: "personal",
+          titulo: "StarredBoard y BoardOrder",
+          resumen: "Lo que es de cada persona.",
+          detalle: `
+<p>Las dos tablas unen a una persona con un tablero. Una guarda la estrella y la otra su posición, por eso ordenar no afecta a los demás.</p>
+`,
+        },
+      ],
+    },
+    {
+      nombre: "Contenido",
+      tarjetas: [
+        {
+          id: "list",
+          titulo: "List y Card",
+          resumen: "Columnas y tarjetas.",
+          detalle: `
+<table><tr><th>Campo</th><th>Qué guarda</th></tr><tr><td><code>order</code></td><td>Posición de menor a mayor. Puede tener huecos</td></tr><tr><td><code>listId</code></td><td>Lista de la tarjeta. Mover es cambiarlo</td></tr><tr><td><code>dueDate</code></td><td>Vencimiento en UTC</td></tr><tr><td><code>isDone</code></td><td>Terminada</td></tr></table>
+`,
+        },
+        {
+          id: "label",
+          titulo: "Label y CardLabel",
+          resumen: "Etiquetas y a qué tarjetas se pusieron.",
+          detalle: `
+<p>La etiqueta pertenece al tablero y su nombre no se repite dentro de él. <code>CardLabel</code> la une con cada tarjeta.</p>
+`,
+        },
+        {
+          id: "assignee",
+          titulo: "CardAssignee",
+          resumen: "Personas asignadas.",
+          detalle: `
+<p>Una tarjeta puede tener varias. Se borran cuando la persona sale del tablero.</p>
+`,
+        },
+        {
+          id: "checklist",
+          titulo: "Checklist y ChecklistItem",
+          resumen: "Subtareas.",
+          detalle: `
+<p>Una tarjeta tiene varias listas, y cada lista varios elementos con <code>isDone</code> y <code>order</code>.</p>
+`,
+        },
+        {
+          id: "comment",
+          titulo: "Comment",
+          resumen: "Comentarios.",
+          detalle: `
+<p>Unidos a la tarjeta y a su autor.</p>
+`,
+        },
+      ],
+    },
+    {
+      nombre: "Cambios al esquema",
+      tarjetas: [
+        {
+          id: "cascada",
+          titulo: "Qué se borra con qué",
+          resumen: "El borrado baja en cascada.",
+          detalle: `
+<ul><li>Un tablero borra listas, etiquetas, miembros, estrellas y posiciones.</li><li>Una lista borra sus tarjetas.</li><li>Una tarjeta borra comentarios, subtareas, asignaciones y etiquetas puestas.</li><li>Una persona que es dueña de tableros <b>no</b> se puede borrar hasta eliminarlos.</li></ul>
+`,
+        },
+        {
+          id: "migraciones",
+          titulo: "Migraciones",
+          resumen: "Nunca cambiar el esquema sin una.",
+          detalle: `
+<ol><li>Edita <code>schema.prisma</code>.</li><li>Ejecuta <code>npx prisma migrate dev --name descripcion</code>.</li><li>Sube la carpeta creada en <code>prisma/migrations</code>.</li></ol><p>Con <code>db push</code> la tabla aparece en tu máquina, pero no en las demás. Así se perdió <code>RefreshToken</code>.</p><h3>Agregadas en esta revisión</h3><ul><li><code>20261230120000_add_refresh_tokens</code></li><li><code>20261230121000_add_board_order_per_user</code></li></ul>
+`,
+        },
+      ],
+    },
+  ],
+};
+</script>
+<script src="menu.js"></script>
+</body>
+</html>

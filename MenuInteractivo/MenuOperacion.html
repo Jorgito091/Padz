@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operación de Padz | Padz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<script>
+const MENU = {
+  color: "#84cc16",
+  titulo: "Operación de Padz",
+  intro: "Instalar, configurar, probar y publicar.",
+  listas: [
+    {
+      nombre: "Instalar",
+      tarjetas: [
+        {
+          id: "docker",
+          titulo: "Con Docker",
+          resumen: "Base, API y pantalla con un comando.",
+          detalle: `
+<ol><li>En el <code>.env</code> de la raíz define la clave:<pre><code>JWT_SECRET=una_clave_larga_y_aleatoria</code></pre>Puedes generarla con <code>openssl rand -hex 48</code>.</li><li>Levanta todo:<pre><code>docker compose up -d --build</code></pre></li><li>Abre <code>http://localhost</code>. La API queda en <code>http://localhost:4000</code>.</li></ol><p>Las migraciones se aplican al arrancar.</p>
+`,
+        },
+        {
+          id: "local",
+          titulo: "Sin Docker",
+          resumen: "Requiere Node 22 y PostgreSQL 15.",
+          detalle: `
+<h3>API</h3><pre><code>cd Back
+cp .env.example .env
+npm ci
+npx prisma migrate deploy
+npm run dev</code></pre><h3>Pantalla</h3><pre><code>cd Front
+cp .env.example .env
+npm ci
+npm run dev</code></pre><p>La API usa el puerto 4000 y la pantalla el 3000. Ajusta <code>DATABASE_URL</code> a tu base.</p>
+`,
+        },
+      ],
+    },
+    {
+      nombre: "Configurar",
+      tarjetas: [
+        {
+          id: "variables",
+          titulo: "Variables de entorno",
+          resumen: "Cuáles hay y cuáles son obligatorias.",
+          detalle: `
+<table><tr><th>Variable</th><th>Valor inicial</th><th>Uso</th></tr><tr><td><code>DATABASE_URL</code></td><td>Obligatoria</td><td>Conexión a PostgreSQL</td></tr><tr><td><code>JWT_SECRET</code></td><td>Obligatoria en producción</td><td>Firma de los tokens</td></tr><tr><td><code>PORT</code></td><td>4000</td><td>Puerto de la API</td></tr><tr><td><code>ACCESS_TOKEN_EXPIRY</code></td><td>15m</td><td>Vida del token de acceso</td></tr><tr><td><code>REFRESH_TOKEN_EXPIRY_DAYS</code></td><td>30</td><td>Días de sesión sin uso</td></tr><tr><td><code>RATE_LIMIT_MAX</code></td><td>2000</td><td>Peticiones por IP cada 15 minutos</td></tr><tr><td><code>AUTH_RATE_LIMIT_MAX</code></td><td>30</td><td>Intentos fallidos de entrada</td></tr><tr><td><code>VITE_API_URL</code></td><td>http://localhost:4000/api</td><td>API que usa la pantalla. Se fija al compilar</td></tr><tr><td><code>VITE_SOCKET_URL</code></td><td>http://localhost:4000</td><td>Servidor de avisos. Se fija al compilar</td></tr></table>
+`,
+        },
+      ],
+    },
+    {
+      nombre: "Probar",
+      tarjetas: [
+        {
+          id: "tests",
+          titulo: "Pruebas de la API",
+          resumen: "21 pruebas con una base real.",
+          detalle: `
+<pre><code>cd Back
+DATABASE_URL=postgresql://... npm test</code></pre><p>Crean usuarios y tableros y no los borran: usa una base solo para pruebas.</p><table><tr><th>Archivo</th><th>Revisa</th></tr><tr><td><code>access.test.ts</code></td><td>Permisos por rol y entre tableros</td></tr><tr><td><code>boards.test.ts</code></td><td>Orden, perfil, sesión y datos inválidos</td></tr><tr><td><code>auth_socket.test.ts</code></td><td>Avisos en vivo y expulsión</td></tr></table><p>La pantalla no tiene pruebas automáticas en el repositorio; se compila con <code>npm run build</code>.</p>
+`,
+        },
+        {
+          id: "ci",
+          titulo: "Revisión automática",
+          resumen: "GitHub Actions en cada push a main y cada PR.",
+          detalle: `
+<p>Aplica las migraciones en una base vacía, compila las dos partes y corre las pruebas de la API. Está en <code>.github/workflows/ci.yml</code>.</p>
+`,
+        },
+      ],
+    },
+    {
+      nombre: "Publicar y resolver",
+      tarjetas: [
+        {
+          id: "publicar",
+          titulo: "Antes de publicar",
+          resumen: "Lista de comprobación.",
+          detalle: `
+<ul><li>Respalda la base: hay migraciones nuevas.</li><li>Define <code>JWT_SECRET</code>. Si cambia, los tokens de acceso vigentes dejan de servir y se renuevan solos.</li><li>Cambia la contraseña de PostgreSQL de <code>docker-compose.yml</code>.</li><li>Compila la pantalla con las direcciones públicas en <code>VITE_API_URL</code> y <code>VITE_SOCKET_URL</code>.</li><li>Publica API y pantalla juntas: la pantalla nueva usa rutas nuevas.</li></ul>
+`,
+        },
+        {
+          id: "problemas",
+          titulo: "Problemas comunes",
+          resumen: "Qué ves y qué hacer.",
+          detalle: `
+<table><tr><th>Ves</th><th>Haz</th></tr><tr><td><code>Define JWT_SECRET en el archivo .env</code></td><td>Agrégala al <code>.env</code> de la raíz</td></tr><tr><td>Registro o entrada con error 500</td><td><code>npx prisma migrate deploy</code></td></tr><tr><td>No conecta a <code>localhost:5432</code></td><td>Revisa que la base esté encendida y <code>DATABASE_URL</code></td></tr><tr><td>Error 429</td><td>Espera 15 minutos o sube el límite</td></tr><tr><td>Los cambios no llegan en vivo</td><td>Revisa <code>VITE_SOCKET_URL</code> y que el proxy permita WebSocket</td></tr></table>
+`,
+        },
+      ],
+    },
+  ],
+};
+</script>
+<script src="menu.js"></script>
+</body>
+</html>
