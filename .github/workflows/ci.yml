@@ -2,90 +2,134 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
   pull_request:
-    branches: [main, master]
+    branches: [main]
 
+permissions:
+  contents: read
+
+# A new push to a branch cancels the checks of the previous one. On main every commit is checked.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/padz?schema=public
+
+# Every job has a time limit: without one, a stuck test keeps the runner busy for 6 hours.
 jobs:
-  build-and-test:
+  api:
+    name: API
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
     services:
-      postgres:
+      postgres: &postgres
         image: postgres:15
         env:
-          POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: padz
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd="pg_isready -U postgres"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=5
-
-    strategy:
-      matrix:
-        node-version: [22.x]
-
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/padz?schema=public
-
+        ports: ['5432:5432']
+        options: --health-cmd="pg_isready -U postgres" --health-interval=5s --health-timeout=5s --health-retries=10
+    defaults:
+      run:
+        working-directory: Back
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: 22
           cache: npm
-          cache-dependency-path: |
-            Back/package-lock.json
-            Front/package-lock.json
+          cache-dependency-path: Back/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate
+      - name: Apply migrations to an empty database
+        run: npx prisma migrate deploy
+      - name: Check that the schema has all its migrations
+        run: npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+      - run: npm run build
+      - run: npm test
 
-      - name: Install backend dependencies
-        working-directory: Back
-        run: npm ci
-
-      - name: Generate Prisma client
-        working-directory: Back
-        run: npx prisma generate
-
-      - name: Apply Prisma migrations
-        working-directory: Back
-        run: npx prisma migrate deploy --schema=prisma/schema.prisma
-
-      - name: Build backend
-        working-directory: Back
-        run: npm run build
-
-      - name: Run backend lint if present
-        working-directory: Back
-        run: npm run lint --if-present
-
-      - name: Run backend tests if present
-        working-directory: Back
-        run: npm test --if-present
-
-      - name: Install frontend dependencies
+  web:
+    name: Web app
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
         working-directory: Front
-        run: npm ci
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Front/package-lock.json
+      - run: npm ci
+      - run: npm run build
 
-      - name: Build frontend
-        working-directory: Front
-        run: npm run build
-
-      - name: Run frontend lint if present
-        working-directory: Front
-        run: npm run lint --if-present
-
-      - name: Run frontend tests if present
-        working-directory: Front
-        run: npm test --if-present
-
-      - name: Audit backend dependencies
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres: *postgres
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - run: npm ci && npx prisma generate
         working-directory: Back
-        run: npm audit --audit-level=moderate || true
+      - run: npm ci
+        working-directory: Front
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: e2e
+      - run: npm test
+        working-directory: e2e
+      - name: Save the report if something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7
+
+  docker:
+    name: Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      JWT_SECRET: only-for-this-ci-run
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose up -d --build
+      - name: Check that everything responds
+        run: |
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:4000/health
+          curl -fsS --retry 10 --retry-delay 2 --retry-all-errors -o /dev/null http://localhost
+          curl -fsS -o /dev/null -X POST http://localhost:4000/api/auth/register \
+            -H 'Content-Type: application/json' \
+            -d '{"name":"CI","email":"ci@example.com","password":"Abc!1234"}'
+      - name: Show the logs if something failed
+        if: failure()
+        run: docker compose logs --no-color
+
+  # Informative for now: known advisories are phase 1 of ROADMAP.md.
+  audit:
+    name: Dependency audit (informative)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: |
+          for part in Back Front; do
+            echo "## $part" >> "$GITHUB_STEP_SUMMARY"
+            (cd "$part" && npm audit --audit-level=high) > audit.txt 2>&1 || echo "::warning::$part has high or critical advisories"
+            { echo '```'; tail -n 8 audit.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
